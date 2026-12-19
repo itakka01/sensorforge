@@ -16,7 +16,10 @@ WAS DAS SKRIPT MACHT
   4. Bereitstellen: kopiert das Manifest und genau die darin genannten Pakete
      in den lokalen Webserver (Apache), Ordner /var/www/html/sensorforge-ota,
      und zeigt die Manifest-URL, z. B.
-       http://192.168.0.200/sensorforge-ota/manifest.json
+       http://172.16.254.130/sensorforge-ota/manifest.json
+     Die Adresse ist fest eingestellt (OTA_HOST, ai1 im Büro-Netz; ändern über
+     $SF_OTA_HOST oder --host). Die Firmware lädt per http:// nur von einer
+     privaten IPv4-Adresse, ein Hostname geht dort nicht.
      Diese URL einmal am Coordinator unter "Cluster koordinieren -> Firmware
      im Cluster" eintragen; sie bleibt gleich. Es muss kein Server mehr
      gestartet werden.
@@ -67,7 +70,6 @@ import http.server
 import json
 import os
 import re
-import socket
 import sys
 import urllib.request
 from pathlib import Path
@@ -143,16 +145,11 @@ def collect_images(explicit: list[str], want_release: str | None) -> list[tuple[
     return [(board, path) for board, (_, path) in sorted(chosen.items())]
 
 
-def lan_ip() -> str:
-    """Address of the interface that routes into the LAN (no packet is sent)."""
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        s.connect(("192.168.0.1", 9))
-        return s.getsockname()[0]
-    except OSError:
-        return "127.0.0.1"
-    finally:
-        s.close()
+# Fixed address of the OTA server (ai1 in the office LAN, fixed in the router).
+# Configured rather than guessed from a route: the devices must reach exactly
+# this address, and http:// downloads are only allowed to private IPv4
+# addresses (urlAllowed in firmware_package_format.h), not to host names.
+OTA_HOST = os.environ.get("SF_OTA_HOST") or "172.16.254.130"
 
 
 PIN_FILE = "pin.txt"
@@ -301,7 +298,7 @@ def main() -> int:
     ap.add_argument("--out", default=str(DEFAULT_OUT),
                     help=f"Paket- und Server-Ordner (Standard: {DEFAULT_OUT})")
     ap.add_argument("--host", default=None,
-                    help="Adresse in den URLs des Manifests (Standard: LAN-Adresse dieses PCs)")
+                    help=f"Adresse in den URLs des Manifests (Standard: $SF_OTA_HOST oder {OTA_HOST})")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"HTTP-Port (Standard: {DEFAULT_PORT})")
     ap.add_argument("--any-release", action="store_true",
                     help="auch Builds nehmen, deren Version nicht sensorforge_version.h entspricht")
@@ -317,7 +314,7 @@ def main() -> int:
                     help=f"Ordner im lokalen Webserver (Apache), in den Manifest und Pakete kopiert werden "
                          f"(Standard: {DEFAULT_WEBROOT})")
     ap.add_argument("--web-url", default=None,
-                    help=f"URL dieses Ordners (Standard: http://<LAN-Adresse>/{WEB_PATH})")
+                    help=f"URL dieses Ordners (Standard: http://<Adresse>/{WEB_PATH})")
     ap.add_argument("--no-webroot", action="store_true",
                     help="nicht in den Webserver-Ordner kopieren (dann eigener Server wie bisher)")
     ap.add_argument("--url", action="store_true",
@@ -353,7 +350,7 @@ def main() -> int:
         print(f"Pin gesetzt auf {args.pin} (Boards mit Paket: {', '.join(sorted(have))}).")
     pin = read_pin(out)
 
-    host = args.host or lan_ip()
+    host = args.host or OTA_HOST
     webroot = Path(args.webroot)
     # Apache unless disabled, not writable, or the own server is wanted.
     use_web = not args.no_webroot and not args.serve_only and webroot_usable(webroot)

@@ -2,7 +2,9 @@
 
 Dieser Abschnitt ist der gültige Einstieg. Alles darunter ist ältere Historie (neueste zuerst); Details je Version in `CHANGELOG.md`, Architektur in `CLAUDE.md`.
 
-## Geräte (WLAN 192.168.0.x, PC 192.168.0.200)
+## Geräte (IPs Stand 2026-10, WLAN damals 192.168.0.x)
+
+Seit 2026-12: Repo auf dem NAS (`/mnt/nas1data/itakka/exapan/sensorforge`), Builds in `~/build/sensorforge_builds`. Der OTA-Server ist ai1 im Büro-Netz **172.16.254.130** (fest eingestellt in `tools/sf_firmware_publish.py`, `SF_OTA_HOST`). Die Boards müssen diese Adresse erreichen; am Coordinator unter „Firmware im Cluster“ die neue Manifest-URL eintragen. Die Geräte-IPs unten sind noch die alten und müssen nach dem Netzwechsel neu erfasst werden.
 
 | Gerät | IP | Board | Rolle / Besonderheit |
 |---|---|---|---|
@@ -16,7 +18,7 @@ Alle 10 Geräte laufen mit v88-beta190. v88-beta191 (synchrone Videoclips) ist g
 
 ## Arbeitsweise
 
-- Bauen: `tools/flash_board.sh --compileall` (alle Boards) oder `tools/flash_board.sh <board> [--ota-only]`; legt das signierte WLAN-Paket an und aktualisiert das Manifest `http://192.168.0.200/sensorforge-ota/manifest.json` (lokaler Apache).
+- Bauen: `tools/flash_board.sh --compileall` (alle Boards) oder `tools/flash_board.sh <board> [--ota-only]`; legt das signierte WLAN-Paket an und aktualisiert das Manifest `http://172.16.254.130/sensorforge-ota/manifest.json` (lokaler Apache).
 - Verteilen: Seite „Firmware im Cluster“ am Coordinator (Nodes nacheinander, aktuelle werden übersprungen, danach „Coordinator aktualisieren“), einzelnes Gerät per Browser-Upload, oder USB über `flash_board.sh` (ohne Löschen). Nie `merged.bin` oder `erase_flash`.
 - Version: `sensorforge_version.h` (Schema vNN-betaMM, jede Änderung neue Beta), Eintrag oben in `CHANGELOG.md`, Sichern mit `./push.sh "<version>_<stichwort>"`.
 - Signierschlüssel ist bewusst noch der DEV-Schlüssel im Repo (Wechsel erst vor öffentlichem Einsatz).
