@@ -1,3 +1,48 @@
+# Aktueller Stand – v88-beta191 (2026-10-29)
+
+Dieser Abschnitt ist der gültige Einstieg. Alles darunter ist ältere Historie (neueste zuerst); Details je Version in `CHANGELOG.md`, Architektur in `CLAUDE.md`.
+
+## Geräte (WLAN 192.168.0.x, PC 192.168.0.200)
+
+| Gerät | IP | Board | Rolle / Besonderheit |
+|---|---|---|---|
+| devxiao1 | .3 | XIAO | **Coordinator**, SPI-SD, DS3231-RTC |
+| devxiao2 | .206 | XIAO | Node |
+| devxiao3 | .219 | XIAO | Node |
+| devfreenove1 | .122 | Freenove | Node, SD_MMC (32-GB-Testkarte, darf gelöscht werden) |
+| c001–c006 | .201, .106, .35, .207, .182, .105 | diymore OV5640 | Nodes, SD_MMC, Kameras eingebaut „Links und rechts vertauscht“ |
+
+Alle 10 Geräte laufen mit v88-beta190. v88-beta191 (synchrone Videoclips) ist gebaut und im Manifest, aber noch auf keinem Gerät und ohne Hardwaretest.
+
+## Arbeitsweise
+
+- Bauen: `tools/flash_board.sh --compileall` (alle Boards) oder `tools/flash_board.sh <board> [--ota-only]`; legt das signierte WLAN-Paket an und aktualisiert das Manifest `http://192.168.0.200/sensorforge-ota/manifest.json` (lokaler Apache).
+- Verteilen: Seite „Firmware im Cluster“ am Coordinator (Nodes nacheinander, aktuelle werden übersprungen, danach „Coordinator aktualisieren“), einzelnes Gerät per Browser-Upload, oder USB über `flash_board.sh` (ohne Löschen). Nie `merged.bin` oder `erase_flash`.
+- Version: `sensorforge_version.h` (Schema vNN-betaMM, jede Änderung neue Beta), Eintrag oben in `CHANGELOG.md`, Sichern mit `./push.sh "<version>_<stichwort>"`.
+- Signierschlüssel ist bewusst noch der DEV-Schlüssel im Repo (Wechsel erst vor öffentlichem Einsatz).
+
+## Was seit beta153 dazugekommen ist
+
+- **Firmware übers Cluster** (beta158–165): Paketformat 2 (Board + Release signiert, Downgrade-Schutz), Rollout vom PC per WLAN, Rückfall bei nicht bestätigtem Image.
+- **Kamera** (beta155–160): Bildabstimmung, Kamera-Übersicht, Kameraprofil je Sensortyp (Referenzkamera), Kamera-Standby im Drone Mode.
+- **Synchrone Aufnahme** (beta161–184, stabil als **v87**): Scharfschalten + Sofortaufnahme (200 ms), Aufnahme am Sensor-Bildtakt, ZIP aller Bilder eines Shots. Dauertest beta184: 41 Shots × 6 diymore alle erfolgreich, Bildanfang-Streuung 17–143 µs.
+- **v88** (beta186–190): Gerätedetails als Popup, Shot-Archiv als ZIP auf der SD des Coordinators (beta188), Häkchen-Layout (beta189), **SD Secure Erase mit dem Löschbefehl der Karte** (beta190: 32 GB in 2–5 s mit Nachweis über 64 Markierungssektoren, Rückfall Überschreiben; SD Format auch ohne Dateisystem). Getestet auf devxiao2, devxiao1 (SPI) und devfreenove1 (SD_MMC).
+
+## Offene Punkte
+
+- **beta191 Videoclips auf Hardware testen** (Ausrollen, 2-s-Video mit den diymore, Gleichlauf über `_frames.csv`, SD-Archiv, Wiedergabe) – siehe CHANGELOG.
+- GPIO-Nachweis der Auslösegenauigkeit (bisher nur Treiber-Zeitstempel).
+- Selten ein Bild eine Bildperiode zu spät (c002, 1 von 246); Diagnose hält nur den letzten Shot.
+- c006 zeitweise schwaches WLAN (Antennenkabel prüfen, wie bei c004); c001/c004 hingen früher nach Software-Neustart (Verdacht Netzteil/USB).
+- Shot-Archiv: Abruf bei eingeschalteter Anmeldung (Token-Weg) ungetestet; kein Löschknopf für Archive.
+- Coordinator nach Neustart rund 5 min träge (Statusabfrage 6–10 s), Ursache nicht belegt.
+- RTC-Batterie devxiao1: LIR2032 lädt an 3,3 V nicht → CR2032, Stromlos-Test offen.
+- Neuer Signierschlüssel vor öffentlichem Einsatz.
+
+---
+
+# Historie
+
 ## SD-Sperren über Besitzer-Bits, Punkt-5-Prüfung (2026-10-25) – v87-beta153
 
 - `g_storageLocked`/`g_recordingStartBlocked` nur noch über `sdGateAcquire/sdGateRelease` mit eigenem Bit je Nutzer (15 Besitzer + Remount-Fehler). Die alten RAII-Guards und Tiefenzähler sind entfernt.
@@ -113,7 +158,7 @@ Präzisionszeit kommt jetzt aus einem Zeitsignal des Coordinators (jede Sekunde 
 
 # SensorForge – Wiedereinstieg und technischer Übergabestand
 
-**Stand:** 2026-10-16 · **Firmware:** v87-beta126 + Safety Fixes V3 · **Basis:** beta105 + 13 Critical Safety Fixes
+**Historischer Stand:** 2026-10-16 · v87-beta126 + Safety Fixes V3 (aktueller Stand: Abschnitt ganz oben). Geräte und Rollen in den Abschnitten 2 und 9 sind veraltet (Coordinator ist inzwischen devxiao1).
 
 ## 🛡️ CRITICAL SAFETY FIXES (NEU - 2026-10-16)
 

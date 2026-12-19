@@ -19119,6 +19119,10 @@ void webConfigStart()
                !clusterMediaTokenValid(server.arg("uuid"),server.arg("ct"))){
                 server.send(403,"text/plain","Administrator access required");return;
             }
+            // Video clip of the shot (beta191): info, AVI, frame times, single frames.
+            if(server.hasArg("info")||server.hasArg("avi")||server.hasArg("csv")||server.hasArg("frame")){
+                clusterCaptureServeVideo(server);return;
+            }
             const uint8_t *data=nullptr;size_t length=0;
             // thumb=1: downscaled copy for the overview (cluster_capture.h).
             const bool thumb=server.hasArg("thumb") && server.arg("thumb")=="1";

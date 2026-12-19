@@ -172,6 +172,8 @@ struct PendingCapture {
     // Beta131-FIX (Eighth cycle, Problem 2): Track time source generation
     uint32_t sourceGeneration=0;  // Detects source changes even within same epoch
     bool testPulse=false;  // SFJC1 option "tp1": GPIO marker in the capture path
+    uint32_t videoMs=0;    // SFJC1 option "v<ms>d<k>": video clip after the shot (beta191)
+    uint8_t videoDivider=1;
 };
 static PendingCapture pendingCapture;
 // Local diagnostic state of the optional capture test pulse (status JSON only).
@@ -198,7 +200,11 @@ static int64_t captureLearnedLeadUs=0;
 static uint8_t captureSyncPeriods=0, captureLastSyncPeriods=0;
 static int64_t captureLastFrameStartRelUs=0, captureLastPeriodUs=0, captureLastReleaseLeadUs=0;
 static uint8_t captureLastFramesSkipped=0;
-static String captureLastFramesText;   // "start_us/len,..." per received frame
+static String captureLastFramesText;
+// Video clip of the last shot (beta191): frames, empty slots, memory cut.
+static uint16_t captureLastVideoFrames=0, captureLastVideoDropped=0;
+static uint32_t captureLastVideoMs=0, captureLastVideoBytes=0;
+static bool captureLastVideoTruncated=false;   // "start_us/len,..." per received frame
 static int16_t captureLastReg3820=-1, captureLastReg3821=-1;
 static const char *captureLastSyncState="";
 static int64_t captureLastFrameWaitUs=0, captureLastFrameTsMinusDispatchUs=0;
@@ -3079,8 +3085,8 @@ static void processCaptureReceipt(char **f,size_t n,const IPAddress &ip){
     captureResultRetry=CaptureResultRetry{};
 }
 static void processJobCapture(char **f,size_t n,const IPAddress &ip) {
-    bool testPulse=false;
-    if(!ClusterCaptureOptions::parse(n,f,testPulse) || !runtimeActive || localIsCoordinator || strcmp(f[1],runtimeClusterTag)!=0 ||
+    ClusterCaptureOptions::Options options;
+    if(!ClusterCaptureOptions::parse(n,f,options) || !runtimeActive || localIsCoordinator || strcmp(f[1],runtimeClusterTag)!=0 ||
        strcmp(f[2],currentCoordinatorId)!=0 || strcmp(f[5],deviceIntegrationId().c_str())!=0 ||
        ip!=currentCoordinatorIp)return;
     uint32_t cb=0,epoch=0,nb=0,seq=0;
@@ -3110,7 +3116,7 @@ static void processJobCapture(char **f,size_t n,const IPAddress &ip) {
     // Capture is more important than an in-progress precision series.
     // Pause BEFORE accepting the shot; retain the last calibrated time model.
     ClusterEspNowRadio::pauseForCapture(
-        static_cast<uint32_t>((utc - nowUtc) / 1000LL) + 5000UL);
+        static_cast<uint32_t>((utc - nowUtc) / 1000LL) + 5000UL + options.videoMs);
     // Freeze the mapping (taken together with nowUtc above), before sending
     // the acceptance ACK. Future cluster/NTP adjustments only influence
     // *future* jobs.
@@ -3122,8 +3128,9 @@ static void processJobCapture(char **f,size_t n,const IPAddress &ip) {
     // CRITICAL: Capture must detect source changes even within same epoch
     pendingCapture={true,cb,epoch,seq,utc,nowUtc,acceptedMonoUs,
                     acceptedMonoUs+remainingUs,
-                    ClusterEspNowRadio::timeSourceGeneration(),testPulse};
-    captureTestPulseState=testPulse?"requested":"off";
+                    ClusterEspNowRadio::timeSourceGeneration(),options.testPulse,
+                    options.videoMs,options.videoDivider};
+    captureTestPulseState=options.testPulse?"requested":"off";
     // Status 1 (accepted) carries the reserve in ms in the bytes field; sent
     // 0-28 ms later (per node) so that all nodes do not answer at once.
     deferredCaptureAck={true,millis()+(bootNonce%8U)*4U,cb,epoch,seq,(uint32_t)(remainingUs/1000LL)};
@@ -3281,7 +3288,8 @@ static void serviceScheduledCapture(){
     uint16_t rc=clusterCapturePhoto(((uint64_t)p.cb<<32)|p.seq,p.utc,dispatch,bytes,
                                     p.anchorUtcUs,p.anchorMonoUs,
                                     p.testPulse&&clusterCapturePulsePrepared(),
-                                    captureFrameSync?p.deadlineMonoUs-captureSyncPeriodUs/2:0);
+                                    captureFrameSync?p.deadlineMonoUs-captureSyncPeriodUs/2:0,
+                                    p.videoMs,p.videoDivider);
     if(p.testPulse&&!clusterCapturePulsePrepared()&&!strcmp(captureTestPulseState,"requested"))
         captureTestPulseState="not_prepared";  // arming step was never reached
     releaseCaptureTestPulse(clusterCapturePulseEmitted()?"emitted":"not_emitted");
@@ -3326,6 +3334,12 @@ static void serviceScheduledCapture(){
     clusterCaptureArmedFlag=false;
     char mediaUuid[37]={};int64_t actualDispatch=0;
     if(!rc&&!clusterCaptureLatestMedia(((uint64_t)p.cb<<32)|p.seq,mediaUuid,actualDispatch))rc=5;
+    {
+        ClusterCaptureVideoInfo v;
+        if(rc||!clusterCaptureVideoInfo(String(mediaUuid),v))v=ClusterCaptureVideoInfo{};
+        captureLastVideoMs=p.videoMs;captureLastVideoFrames=v.frames;captureLastVideoDropped=v.dropped;
+        captureLastVideoBytes=v.bytes;captureLastVideoTruncated=v.truncated;
+    }
     queueCaptureTerminalResult(p.cb,p.epoch,p.seq,rc?3:2,rc,bytes,mediaUuid,actualDispatch);
     Serial.printf("[CLUSTER CAPTURE] seq=%lu rc=%u jpeg=%lu dispatch_offset_us=%lld (frozen clock; NOT exposure)\n",
         (unsigned long)p.seq,(unsigned)rc,(unsigned long)bytes,(long long)captureLastDispatchOffsetUs);
@@ -5178,7 +5192,8 @@ bool clusterRequestNodeShutdown(const String &nodeId, String &error)
     return true;
 }
 
-bool clusterRequestNodeCapture(const String &nodeId,int64_t utcUs,String &error,bool testPulse){
+bool clusterRequestNodeCapture(const String &nodeId,int64_t utcUs,String &error,bool testPulse,
+                               uint32_t videoMs,uint8_t videoDivider){
     if(!clusterLocalIsCoordinator()){error="Nur am Coordinator.";return false;}
     int64_t nowUtc=0;
     // Nodes accept a job up to 1.5 s before the shot; the quick shot (2 s)
@@ -5201,8 +5216,12 @@ bool clusterRequestNodeCapture(const String &nodeId,int64_t utcUs,String &error,
     snprintf(cb,sizeof(cb),"%08lx",(unsigned long)bootNonce);
     snprintf(nb,sizeof(nb),"%08lx",(unsigned long)peer->bootNonce);
     snprintf(when,sizeof(when),"%lld",(long long)utcUs);
-    // Local admission guard protects SD/OTA as well as ESP-NOW from dispatch onward.
-    const uint32_t guardMs=static_cast<uint32_t>((utcUs-nowUtc)/1000LL)+5000UL;
+    char videoToken[16];
+    ClusterCaptureOptions::formatVideoToken(videoMs,videoDivider,videoToken,sizeof(videoToken));
+    if(videoMs&&!videoToken[0]){error="Videolänge ungültig.";return false;}
+    // Local admission guard protects SD/OTA as well as ESP-NOW from dispatch
+    // onward (including a video clip after the shot).
+    const uint32_t guardMs=static_cast<uint32_t>((utcUs-nowUtc)/1000LL)+5000UL+videoMs;
     const uint32_t guardUntil=millis()+guardMs;
     if (!coordinatorCaptureGuardUntilMs ||
         static_cast<int32_t>(guardUntil-coordinatorCaptureGuardUntilMs)>0)
@@ -5210,12 +5229,13 @@ bool clusterRequestNodeCapture(const String &nodeId,int64_t utcUs,String &error,
     // Suppress coordinator broadcasts/probe replies immediately on dispatch.
     // Later requests may extend the hold, never shorten it.
     ClusterEspNowRadio::pauseForCapture(
-        static_cast<uint32_t>((utcUs - nowUtc) / 1000LL) + 5000UL);
+        static_cast<uint32_t>((utcUs - nowUtc) / 1000LL) + 5000UL + videoMs);
     const String cmd=String(CLUSTER_JOB_CAPTURE_MAGIC)+"|"+runtimeClusterTag+"|"+
         deviceIntegrationId()+"|"+cb+"|"+String((unsigned long)currentCoordinatorEpoch)+
         "|"+nodeId+"|"+nb+"|"+String((unsigned long)probeSeq)+"|"+when+
         // Optional 10th field only on explicit request; default packet unchanged.
-        (testPulse?String("|")+ClusterCaptureOptions::kTestPulseToken:String());
+        (testPulse?String("|")+ClusterCaptureOptions::kTestPulseToken:String())+
+        (videoToken[0]?String("|")+videoToken:String());
     ClusterJobs::transition(id,currentCoordinatorEpoch,ClusterJobs::State::Sent,millis());
     if(!sendSignedPayloadTo(cmd,peer->ip,CLUSTER_COORDINATOR_PORT,"scheduled photo")){
         ClusterJobs::transition(id,currentCoordinatorEpoch,ClusterJobs::State::Failed,millis(),1);
@@ -6303,7 +6323,12 @@ static String buildClusterStatusJson(ClusterStatusChunkSink sink, void *ctx)
         ",\"last_reg3820\":"+String((int)captureLastReg3820)+",\"last_reg3821\":"+String((int)captureLastReg3821)+
         ",\"last_frames\":\""+captureLastFramesText+"\""+
         ",\"last_frame_wait_us\":"+String((long)captureLastFrameWaitUs)+
-        ",\"last_frame_ts_minus_dispatch_us\":"+String((long)captureLastFrameTsMinusDispatchUs);
+        ",\"last_frame_ts_minus_dispatch_us\":"+String((long)captureLastFrameTsMinusDispatchUs)+
+        ",\"last_video_ms\":"+String((unsigned long)captureLastVideoMs)+
+        ",\"last_video_frames\":"+String((unsigned)captureLastVideoFrames)+
+        ",\"last_video_dropped\":"+String((unsigned)captureLastVideoDropped)+
+        ",\"last_video_bytes\":"+String((unsigned long)captureLastVideoBytes)+
+        ",\"last_video_truncated\":"+String(captureLastVideoTruncated?"true":"false");
     json += ",\"last_size_bytes\":"+String((unsigned long)captureLastSize);
     json += ",\"last_error\":"+String((unsigned)captureLastError);
     json += ",\"local_frames\":"+clusterCaptureLocalJson();

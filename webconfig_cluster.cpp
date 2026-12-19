@@ -3,6 +3,7 @@
 #include "webconfig_cluster.h"
 
 #include "cluster.h"
+#include "cluster_capture_options.h"
 #include "cluster_shot_archive.h"
 #include "psram_alloc.h"
 #include <WiFi.h>
@@ -490,7 +491,8 @@ window.sfOnStatus(function(d){sfRenderCapacity('sfCoordCapacityWarning',d);});
 <div class='cluster-select-tools'><label for='clusterActionChoice'>Aktion für ausgewählte Nodes:</label> <select id='clusterActionChoice'><option value=''>Aktion auswählen …</option><option value='clusterBulkProbe'>Verbindung testen</option><option value='clusterBulkDroneOn'>Drone Mode einschalten</option><option value='clusterBulkDroneOff'>Drone Mode ausschalten</option><option value='clusterBulkRestart'>Neu starten</option><option value='clusterBulkShutdown'>Herunterfahren</option><option value='clusterBulkWipe'>SD vollständig löschen</option></select> <button type='button' id='clusterActionRun'>Ausführen</button> <button type='button' id='clusterActionInfo' aria-label='Hinweise zu Cluster-Aktionen' title='Hinweise zu Cluster-Aktionen'>Info</button></div>
 <div id='clusterActionHandlers' style='display:none'><button type='button' id='clusterBulkDroneOn'>Drone Mode EIN</button><button type='button' id='clusterBulkDroneOff'>Drone Mode AUS</button><button type='button' id='clusterBulkProbe'>Verbindung testen</button><button type='button' id='clusterBulkRestart'>Neustart</button><button type='button' id='clusterBulkShutdown'>Shutdown</button><button type='button' id='clusterBulkWipe'>SD löschen</button></div>
 <dialog id='clusterActionDialog' style='max-width:min(90vw,650px);padding:24px;border-radius:14px'><h3>Cluster-Aktionen</h3><p>Drone Mode hält Nodes passiv bereit: kein automatisches Recording, kein Power Shooter, keine Bewegungserkennung und keine Hintergrund-SD-Recovery. Laufende Aufnahmen werden beim Einschalten kontrolliert beendet. Clusterzeit, geplante Capture-Jobs, Webverwaltung und Temperaturschutz bleiben verfügbar.</p><p>Sammelaktionen werden einzeln und signiert pro Node ausgeführt. Der Coordinator ist nicht auswählbar. Remote-Shutdown benötigt RESET oder Stromversorgung zum Wiederaufwachen.</p><p>HTTP-Annahme bestätigt nicht die Ausführung. Ergebnisse bitte im Status prüfen.</p><button type='button' id='clusterActionDialogClose'>Schließen</button></dialog>
-<div class='cluster-select-tools'><strong>Foto in</strong> <label for='clusterCaptureHours'>Stunden</label> <input id='clusterCaptureHours' type='number' min='0' max='23' step='1' value='0' style='width:4.5em'> <label for='clusterCaptureMinutes'>Minuten</label> <input id='clusterCaptureMinutes' type='number' min='0' max='59' step='1' value='0' style='width:4.5em'> <label for='clusterCaptureSeconds'>Sekunden</label> <input id='clusterCaptureSeconds' type='number' min='0' max='59' step='1' value='5' style='width:4.5em'> <label title='Nur XIAO-Nodes mit aktueller Firmware: Impuls an D1/GPIO2 direkt am Start des aufnehmenden fb_get(). Ältere Firmware verwirft solche Aufträge.'><input type='checkbox' id='clusterCaptureTestPulse' style='width:auto;margin:0 4px 0 0;vertical-align:middle'> GPIO-Testimpuls (D1)</label> <button type='button' id='clusterBulkCapture'>Aufnahme planen</button> <output id='clusterPlannedTime' style='font-variant-numeric:tabular-nums;font-weight:700'>UTC-Zeit wird geladen …</output></div>
+<div class='cluster-select-tools'><strong>Aufnahme</strong> <label for='sfShotKind'>Art</label> <select id='sfShotKind'><option value='0'>Foto</option><option value='1000'>Video 1 s</option><option value='2000'>Video 2 s</option><option value='3000'>Video 3 s</option><option value='5000'>Video 5 s</option></select> <label for='sfVideoDiv'>Bildrate</label> <select id='sfVideoDiv'><option value='1'>volle Sensor-Bildrate</option><option value='2'>jedes 2. Bild</option><option value='3'>jedes 3. Bild</option></select> <span id='sfVideoHint' class='muted'></span></div>
+<div class='cluster-select-tools'><strong>Aufnahme in</strong> <label for='clusterCaptureHours'>Stunden</label> <input id='clusterCaptureHours' type='number' min='0' max='23' step='1' value='0' style='width:4.5em'> <label for='clusterCaptureMinutes'>Minuten</label> <input id='clusterCaptureMinutes' type='number' min='0' max='59' step='1' value='0' style='width:4.5em'> <label for='clusterCaptureSeconds'>Sekunden</label> <input id='clusterCaptureSeconds' type='number' min='0' max='59' step='1' value='5' style='width:4.5em'> <label title='Nur XIAO-Nodes mit aktueller Firmware: Impuls an D1/GPIO2 direkt am Start des aufnehmenden fb_get(). Ältere Firmware verwirft solche Aufträge.'><input type='checkbox' id='clusterCaptureTestPulse' style='width:auto;margin:0 4px 0 0;vertical-align:middle'> GPIO-Testimpuls (D1)</label> <button type='button' id='clusterBulkCapture'>Aufnahme planen</button> <output id='clusterPlannedTime' style='font-variant-numeric:tabular-nums;font-weight:700'>UTC-Zeit wird geladen …</output></div>
 <!-- Direkte UTC-Eingabe kann später wieder aktiviert werden. sfPlanUtcTarget() akzeptiert dafür einen optionalen UTC-ISO-Termin; aktuell nutzt das Formular ausschließlich relative Zeit. -->
 <div class='cluster-select-tools'><strong>Sofortaufnahme</strong> <label for='sfSharpMinutes'>scharf für</label> <select id='sfSharpMinutes'><option value='5'>5 min</option><option value='10' selected>10 min</option><option value='30'>30 min</option><option value='60'>60 min</option></select> <button type='button' id='sfSharpOn'>Kameras scharf schalten</button> <button type='button' id='sfSharpOff'>Entschärfen</button> <button type='button' id='sfCaptureNow' class='danger' disabled style='font-weight:800'>SOFORT AUSLÖSEN</button></div>
 <div class='cluster-select-tools'><label title='Der Coordinator holt nach dem Shot die Bilder aller beteiligten Nodes und speichert sie als ZIP auf seiner SD-Karte (Ordner /cluster_shots).'><input type='checkbox' id='sfArchiveSd' style='width:auto;margin:0 4px 0 0;vertical-align:middle'> Bilder am Coordinator auf SD als ZIP sammeln (geplante und Sofortaufnahme)</label> <span id='sfArchiveState' class='muted'></span> <button type='button' id='sfArchiveListOpen'>Gespeicherte Shots</button></div>
@@ -530,7 +532,7 @@ window.sfOnStatus(function(d){sfRenderCapacity('sfCoordCapacityWarning',d);});
  <h4 style='margin:0 0 8px'>Capture-Fertigstellungsbericht</h4>
  <div id='clusterCaptureReportSummary' role='status'>Noch kein Auftrag gestartet.</div>
  <button type='button' id='sfShowAllCaptureResults' style='margin:8px 0'>Alle Ergebnisse anzeigen (<span id='sfCaptureGalleryCount'>0</span>)</button>
- <button type='button' id='sfDownloadAllCaptures' style='margin:8px 0'>Alle Bilder herunterladen (ZIP)</button> <span id='sfZipState' class='muted' role='status'></span>
+ <button type='button' id='sfDownloadAllCaptures' style='margin:8px 0'>Alle Bilder/Videos herunterladen (ZIP)</button> <span id='sfZipState' class='muted' role='status'></span>
  <div class='cluster-table-wrap'><table class='cluster-table' style='min-width:0'><thead><tr><th>Node</th><th>Auftrag</th><th>Ergebnis</th><th>Foto / Zeitpunkt / Abruf</th></tr></thead><tbody id='clusterCaptureReportRows'></tbody></table></div>
  <p class='muted' style='margin-bottom:0'>„JPEG erfolgreich“ bestätigt die Kamera-Rückmeldung des Nodes; kein Nachweis für exakten Belichtungsbeginn oder langfristige Speicherung. Nach Neuladen der Seite wird der letzte Shot aus dem Job-Verlauf des Coordinators wiederhergestellt (solange der Coordinator läuft); die Bilder liegen im RAM der Nodes bis zum nächsten Shot oder Neustart des Nodes.</p>
 </div>
@@ -637,12 +639,24 @@ var sfCaptureReport=null, sfLatestStatus=null;
 var sfSeenCaptureJobs=new Set();
 // Only verified JPEG results associated with the most recently scheduled shot.
 var sfCaptureGallery=new Map();
+// Video clip (beta191): every node keeps the sensor frames after the
+// synchronized shot frame for the chosen length (PSRAM). Frame rate = the
+// sensor's own rate (OV5640 1024x768 ~19 fps, OV3660 ~28 fps) or every k-th
+// frame. A node with too little memory stops early; ZIP and SD archive cut
+// all clips to the shortest one.
+function sfVideoChoice(){var ms=Number((document.getElementById('sfShotKind')||{}).value||0),div=Number((document.getElementById('sfVideoDiv')||{}).value||1);return ms>0?{ms:ms,div:div}:null;}
+function sfVideoAppend(fd){var v=sfVideoChoice();if(v){fd.append('video_ms',String(v.ms));fd.append('video_div',String(v.div));}return v;}
+(function(){var k=document.getElementById('sfShotKind'),d=document.getElementById('sfVideoDiv'),h=document.getElementById('sfVideoHint');
+ function upd(){var v=sfVideoChoice();d.disabled=!v;h.textContent=v?('je Node ca. '+Math.round(v.ms/52/v.div)+' Bilder (OV5640, 1024×768) · ~'+(v.ms/1000*1.0/v.div).toFixed(1)+' MB PSRAM · Node antwortet währenddessen nicht'):'';
+  try{localStorage.setItem('sfShotKind',k.value);localStorage.setItem('sfVideoDiv',d.value);}catch(e){}}
+ try{var a=localStorage.getItem('sfShotKind'),b=localStorage.getItem('sfVideoDiv');if(a!==null&&k.querySelector('option[value="'+a+'"]'))k.value=a;if(b!==null&&d.querySelector('option[value="'+b+'"]'))d.value=b;}catch(e){}
+ k.addEventListener('change',upd);d.addEventListener('change',upd);upd();})();
 function sfSafeCaptureMedia(j){
  var uuid=String((j||{}).media_uuid||''),raw=String((j||{}).media_url||'');
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(uuid))return null;
  try{var p=new URL(raw);if(p.protocol!=='http:'||p.pathname!=='/capture_media'||p.searchParams.get('uuid')!==uuid||p.username||p.password||p.hash||Array.from(p.searchParams.keys()).some(function(k){return k!=='uuid';}))return null;
  // URLs are emitted from authenticated coordinator status, never from free-form HTML.
- var view=new URL(p.href);view.searchParams.set('view','1');var thumb=new URL(p.href);thumb.searchParams.set('thumb','1');return {download:p.href,view:view.href,thumb:thumb.href,uuid:uuid};
+ var view=new URL(p.href);view.searchParams.set('view','1');var thumb=new URL(p.href);thumb.searchParams.set('thumb','1');var avi=new URL(p.href);avi.searchParams.set('avi','1');return {download:p.href,view:view.href,thumb:thumb.href,avi:avi.href,uuid:uuid};
  }catch(ignore){return null;}
 }
 function sfRememberCapture(row){
@@ -693,14 +707,28 @@ document.getElementById('sfDownloadAllCaptures').addEventListener('click',async 
  var btn=this,st=document.getElementById('sfZipState'),list=Array.from(sfCaptureGallery.values()).sort(function(a,b){return a.name.localeCompare(b.name,'de',{numeric:true,sensitivity:'base'});});
  if(!list.length){st.textContent='Für den letzten Shot liegen noch keine bestätigten Bilder vor.';return;}
  btn.disabled=true;var files=[],failed=[],csv='node;uuid;frame_start_utc;dispatch_utc_us\n',stamp=sfUtcText(list[0].dispatch)||new Date().toISOString();
- for(var i=0;i<list.length;i++){var e=list[i];st.textContent='Lade '+(i+1)+'/'+list.length+': '+e.name+' …';
-  try{var r=await fetch(e.media.download,{cache:'no-store',mode:'cors',credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);
-   var data=new Uint8Array(await r.arrayBuffer());files.push({name:e.name+'_'+(sfUtcText(e.dispatch)||e.media.uuid).replace(/:/g,'-')+'.jpg',data:data});
-   csv+=e.name+';'+e.media.uuid+';'+sfUtcText(e.dispatch)+';'+e.dispatch+'\n';}
+ // Video shot (beta191): clip end of every node first; all clips are cut to
+ // the shortest one (common end), each node delivers AVI + frame times.
+ var infos={},commonEnd=0,videos=0;
+ for(var i=0;i<list.length;i++){var e=list[i];st.textContent='Prüfe '+(i+1)+'/'+list.length+': '+e.name+' …';
+  try{var ir=await fetch(e.media.download+'&info=1',{cache:'no-store',mode:'cors',credentials:'omit'});if(!ir.ok)continue;var inf=await ir.json();
+   if(inf&&inf.video){infos[e.key]=inf;videos++;var end=Number(inf.end_utc_us);if(end>0&&(!commonEnd||end<commonEnd))commonEnd=end;}}catch(ignored){}}
+ if(videos)csv='node;uuid;frame_start_utc;dispatch_utc_us;frames;dropped;clip_end_utc_us\n';
+ for(var i=0;i<list.length;i++){var e=list[i],base=e.name+'_'+(sfUtcText(e.dispatch)||e.media.uuid).replace(/:/g,'-');st.textContent='Lade '+(i+1)+'/'+list.length+': '+e.name+' …';
+  try{var inf=infos[e.key];
+   if(inf){var until='&until='+commonEnd;
+    var r=await fetch(e.media.download+'&avi=1'+until,{cache:'no-store',mode:'cors',credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);
+    files.push({name:base+'.avi',data:new Uint8Array(await r.arrayBuffer())});
+    var rc=await fetch(e.media.download+'&csv=1'+until,{cache:'no-store',mode:'cors',credentials:'omit'});
+    var frames=0;if(rc.ok){var txt=await rc.text();frames=Math.max(0,txt.trim().split('\n').length-1);files.push({name:base+'_frames.csv',data:new TextEncoder().encode(txt)});}
+    csv+=e.name+';'+e.media.uuid+';'+sfUtcText(e.dispatch)+';'+e.dispatch+';'+frames+';'+inf.dropped+';'+commonEnd+'\n';}
+   else{var r=await fetch(e.media.download,{cache:'no-store',mode:'cors',credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);
+    files.push({name:base+'.jpg',data:new Uint8Array(await r.arrayBuffer())});
+    csv+=e.name+';'+e.media.uuid+';'+sfUtcText(e.dispatch)+';'+e.dispatch+(videos?';1;0;':'')+'\n';}}
   catch(err){failed.push(e.name+' ('+(err.message||err)+')');}}
  if(files.length){files.push({name:'shot_info.csv',data:new TextEncoder().encode(csv)});
-  var a=document.createElement('a'),url=URL.createObjectURL(sfZip(files));a.href=url;a.download='shot_'+stamp.replace(/:/g,'-')+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},60000);}
- st.textContent=(files.length?'✓ '+(files.length-1)+' Bild(er) als ZIP gespeichert':'✗ kein Bild geladen')+(failed.length?' · nicht geladen: '+failed.join(', '):'');btn.disabled=false;});
+  var a=document.createElement('a'),url=URL.createObjectURL(sfZip(files));a.href=url;a.download=(videos?'video_':'shot_')+stamp.replace(/:/g,'-')+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},60000);}
+ st.textContent=(files.length?'✓ '+(videos?videos+' Video(s)':(files.length-1)+' Bild(er)')+' als ZIP gespeichert':'✗ nichts geladen')+(failed.length?' · nicht geladen: '+failed.join(', '):'');btn.disabled=false;});
 function sfCaptureJobKey(j){return String(j.node)+'/'+String(j.job_boot)+'/'+String(j.job_seq);}
 function sfCaptureState(row,now,target){
  if(row.http==='error')return ['HTTP-Fehler','Übertragung fehlgeschlagen; Ausführung unbekannt',false];
@@ -732,7 +760,7 @@ function sfRenderCaptureReport(){
   if(v[2])sfRememberCapture(r);
   var time=String(j.dispatch_utc_us||'0'),utcText='';
   if(/^\d{16}$/.test(time)){var millis=Number(time.slice(0,-3));if(Number.isFinite(millis))utcText=new Date(millis).toISOString();}
-  var media=mediaLink?'<a href=\"'+esc(mediaLink.download)+'\" target=\"_blank\" rel=\"noopener noreferrer\">Herunterladen</a> · <a href=\"'+esc(mediaLink.view)+'\" target=\"_blank\" rel=\"noopener noreferrer\">Ansehen</a> <button type=\"button\" class=\"sf-cap-info\" title=\"UUID und Auslösezeit\" data-name=\"'+esc(r.name)+'\" data-uuid=\"'+esc(mediaLink.uuid)+'\" data-utc=\"'+esc(utcText||'unbekannt')+'\">ⓘ</button>':'–';
+  var media=mediaLink?(report.video?'<a href=\"'+esc(mediaLink.avi)+'\" target=\"_blank\" rel=\"noopener noreferrer\">Video (AVI)</a> · ':'')+'<a href=\"'+esc(mediaLink.download)+'\" target=\"_blank\" rel=\"noopener noreferrer\">Herunterladen</a> · <a href=\"'+esc(mediaLink.view)+'\" target=\"_blank\" rel=\"noopener noreferrer\">Ansehen</a> <button type=\"button\" class=\"sf-cap-info\" title=\"UUID und Auslösezeit\" data-name=\"'+esc(r.name)+'\" data-uuid=\"'+esc(mediaLink.uuid)+'\" data-utc=\"'+esc(utcText||'unbekannt')+'\">ⓘ</button>':'–';
   return '<tr><td><strong>'+esc(r.name)+'</strong></td><td>'+esc(r.http==='error'?'unklar':r.http==='accepted'?'angenommen':'wird gesendet')+'</td><td><strong style=\"color:'+color+'\">'+esc(v[0])+'</strong>'+(v[1]?'<div class=\"muted\">'+esc(v[1])+'</div>':'')+'</td><td>'+media+'</td></tr>';
  }).join('');
  document.getElementById('clusterCaptureReportRows').innerHTML=html;
@@ -852,9 +880,9 @@ document.getElementById('clusterBulkCapture').addEventListener('click',async fun
  // Otherwise an old completed JPEG can be assigned to the next capture report.
  (Array.isArray(snap.job_probes)?snap.job_probes:[]).forEach(function(j){if(Number(j.kind)===6)sfSeenCaptureJobs.add(sfCaptureJobKey(j));});
  var names=Array.isArray((sfLatestStatus||{}).nodes)?sfLatestStatus.nodes:[];
- sfCaptureReport={target:target,rows:ids.map(function(id){var n=names.find(function(x){return String(x.integration_id)===id;});return {id:id,name:n?(n.hostname||id):id,http:'pending',job:null};})};sfRenderCaptureReport();
+ sfCaptureReport={target:target,video:sfVideoChoice(),rows:ids.map(function(id){var n=names.find(function(x){return String(x.integration_id)===id;});return {id:id,name:n?(n.hostname||id):id,http:'pending',job:null};})};sfRenderCaptureReport();
  try{for(var i=0;i<ids.length;i++){
-  var fd=new FormData();fd.append('node_id',ids[i]);fd.append('utc_ms',String(Math.round(target)));if(testPulse)fd.append('test_pulse','1');
+  var fd=new FormData();fd.append('node_id',ids[i]);fd.append('utc_ms',String(Math.round(target)));if(testPulse)fd.append('test_pulse','1');sfVideoAppend(fd);
   var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},12000);
   try{var r=await fetch('/cluster_node_capture',{method:'POST',body:fd,credentials:'same-origin',redirect:'manual',cache:'no-store',signal:ctrl.signal});
       if(r.ok||r.status===303||r.status===0){accepted++;acceptedIds.push(ids[i]);if(!shown){sfShowCaptureCountdown(target);shown=true;}sfCaptureReport.rows[i].http='accepted';results.push(ids[i]+': angenommen');}
@@ -901,7 +929,7 @@ document.getElementById('sfCaptureNow').addEventListener('click',async function(
  if(!ids.length){out.textContent='Bitte Nodes auswählen.';return;}
  var button=this;button.disabled=true;
  // Send first: every millisecond of waiting is lost lead. Status follows.
- var fd=new URLSearchParams();fd.append('node_ids',ids.join(','));if((document.getElementById('clusterCaptureTestPulse')||{}).checked)fd.append('test_pulse','1');
+ var fd=new URLSearchParams();fd.append('node_ids',ids.join(','));if((document.getElementById('clusterCaptureTestPulse')||{}).checked)fd.append('test_pulse','1');var video=sfVideoAppend(fd);
  var known=(sfLatestStatus&&Array.isArray(sfLatestStatus.job_probes))?sfLatestStatus.job_probes:[];
  known.forEach(function(j){if(Number(j.kind)===6)sfSeenCaptureJobs.add(sfCaptureJobKey(j));});
  try{
@@ -911,9 +939,9 @@ document.getElementById('sfCaptureNow').addEventListener('click',async function(
   var target=Number(j.target_utc_ms),acc=new Set(j.accepted||[]),fail={};(j.failed||[]).forEach(function(f){fail[f.id]=f.error;});
   sfCaptureGallery.clear();var gc=document.getElementById('sfCaptureGalleryCount');if(gc)gc.textContent='0';
   var names=Array.isArray((sfLatestStatus||{}).nodes)?sfLatestStatus.nodes:[];
-  sfCaptureReport={target:target,rows:ids.map(function(id){var n=names.find(function(x){return String(x.integration_id)===id;});return {id:id,name:n?(n.hostname||id):id,http:acc.has(id)?'accepted':'error',job:null};})};
+  sfCaptureReport={target:target,video:video,rows:ids.map(function(id){var n=names.find(function(x){return String(x.integration_id)===id;});return {id:id,name:n?(n.hostname||id):id,http:acc.has(id)?'accepted':'error',job:null};})};
   sfShowCaptureCountdown(target);sfRenderCaptureReport();sfArchiveRequest(Array.from(acc),target);
-  out.textContent='Sofortaufnahme UTC '+new Date(target).toISOString()+' (Vorlauf '+j.lead_ms+' ms) · '+acc.size+'/'+ids.length+' Aufträge gesendet'+(Object.keys(fail).length?' · '+Object.keys(fail).map(function(k){return k+': '+fail[k];}).join(' | '):'')+'.';
+  out.textContent=(video?'Video '+(video.ms/1000)+' s · ':'')+'Sofortaufnahme UTC '+new Date(target).toISOString()+' (Vorlauf '+j.lead_ms+' ms) · '+acc.size+'/'+ids.length+' Aufträge gesendet'+(Object.keys(fail).length?' · '+Object.keys(fail).map(function(k){return k+': '+fail[k];}).join(' | '):'')+'.';
   // Reserve check: every node reports how long before the shot it had the job.
   setTimeout(function(){window.sfCoordinateStatus(true).then(function(d){var rows=(d.nodes||[]).filter(function(n){return acc.has(String(n.integration_id))&&n.capture_reserve_ms!=null;});
    if(!rows.length){out.textContent+=' Reserve: keine Rückmeldung.';return;}
@@ -935,10 +963,10 @@ window.sfOnStatus(function(d){var a=d&&d.shot_archive;
  sfArchiveBox.disabled=!a.sd;sfArchiveOut.textContent='';
  if(!a.sd){sfArchiveOut.textContent='– keine SD-Karte im Coordinator';return;}
  if(a.state==='waiting'||a.state==='collecting')sfArchiveOut.textContent=a.message;
- else if(a.state==='done'){sfArchiveOut.appendChild(document.createTextNode('✓ '));sfArchiveOut.appendChild(sfArchiveLink(a.file));sfArchiveOut.appendChild(document.createTextNode(' · '+a.done+' Bild(er), '+sfArchiveMb(a.bytes)+(a.failed?' · '+a.failed+' Node(s) ohne Bild':'')));}
+ else if(a.state==='done'){sfArchiveOut.appendChild(document.createTextNode('✓ '));sfArchiveOut.appendChild(sfArchiveLink(a.file));sfArchiveOut.appendChild(document.createTextNode(' · '+a.done+(a.video?' Video(s), ':' Bild(er), ')+sfArchiveMb(a.bytes)+(a.failed?' · '+a.failed+' Node(s) ohne '+(a.video?'Video':'Bild'):'')));}
  else if(a.state==='failed')sfArchiveOut.textContent='✗ Archiv '+a.file+': '+a.message;});
 function sfArchiveRequest(ids,target){if(!sfArchiveBox.checked||sfArchiveBox.disabled||!ids.length)return;
- var fd=new URLSearchParams();fd.append('node_ids',ids.join(','));fd.append('target_utc_ms',String(Math.round(target)));
+ var fd=new URLSearchParams();fd.append('node_ids',ids.join(','));fd.append('target_utc_ms',String(Math.round(target)));if(sfVideoChoice())fd.append('video','1');
  fetch('/cluster_shot_archive',{method:'POST',body:fd,credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();})
   .then(function(j){sfArchiveOut.textContent=j.ok?'Archiv vorgemerkt – wartet auf die Bilder …':'Kein Archiv: '+(j.message||'Fehler');})
   .catch(function(){sfArchiveOut.textContent='Archiv-Auftrag nicht übertragen';});}
@@ -1312,6 +1340,18 @@ static void handleClusterNodeDrone(){
     server.sendHeader("Location","/cluster_coordinate");
     server.send(303,"text/plain","");
 }
+// Optional video clip (beta191): video_ms=<100..10000>&video_div=<1..4>.
+// Returns false (error set) for invalid values; 0 ms = photo.
+static bool captureVideoArgs(uint32_t &videoMs,uint8_t &videoDiv,String &error){
+    videoMs=0;videoDiv=1;
+    if(!server.hasArg("video_ms")||server.arg("video_ms")==""||server.arg("video_ms")=="0")return true;
+    const long ms=server.arg("video_ms").toInt();
+    const long div=server.hasArg("video_div")?server.arg("video_div").toInt():1;
+    if(ms<(long)ClusterCaptureOptions::kVideoMinMs||ms>(long)ClusterCaptureOptions::kVideoMaxMs||
+       div<1||div>ClusterCaptureOptions::kVideoMaxDivider){error="Ungültige Videolänge oder Bildrate";return false;}
+    videoMs=(uint32_t)ms;videoDiv=(uint8_t)div;
+    return true;
+}
 static void handleClusterNodeCapture(){
     if(!clusterLocalIsCoordinator()) {server.send(403,"text/plain","Nur am Coordinator");return;}
     String raw=server.arg("utc_ms");char *end=nullptr;errno=0;
@@ -1320,7 +1360,9 @@ static void handleClusterNodeCapture(){
     String error;
     ClusterEspNowRadio::pauseForCapture(10000UL);
     const bool testPulse=server.arg("test_pulse")=="1";  // optional, default off
-    if(!clusterRequestNodeCapture(server.arg("node_id"),(int64_t)ms*1000LL,error,testPulse)){
+    uint32_t videoMs=0;uint8_t videoDiv=1;
+    if(!captureVideoArgs(videoMs,videoDiv,error)){server.send(400,"text/plain; charset=utf-8",error);return;}
+    if(!clusterRequestNodeCapture(server.arg("node_id"),(int64_t)ms*1000LL,error,testPulse,videoMs,videoDiv)){
         server.send(409,"text/plain; charset=utf-8",error);return;
     }
     server.sendHeader("Location","/cluster_coordinate");server.send(303,"text/plain","");
@@ -1747,12 +1789,20 @@ static void handleClusterCaptureNow()
     }
     const int64_t targetUs = ((nowUtc + CLUSTER_INSTANT_LEAD_US) / 1000LL) * 1000LL;
     const bool testPulse = server.arg("test_pulse") == "1";
-    ClusterEspNowRadio::pauseForCapture(10000UL);
+    uint32_t videoMs = 0;
+    uint8_t videoDiv = 1;
+    String argError;
+    if (!captureVideoArgs(videoMs, videoDiv, argError)) {
+        server.send(400, "application/json; charset=utf-8",
+                    "{\"ok\":false,\"message\":\"" + jsonEscapeLocal(argError) + "\"}");
+        return;
+    }
+    ClusterEspNowRadio::pauseForCapture(10000UL + videoMs);
     String accepted, failed;
     size_t okCount = 0, failCount = 0;
     forEachNodeId(server.arg("node_ids"), [&](const String &id) {
         String error;
-        if (clusterRequestNodeCapture(id, targetUs, error, testPulse))
+        if (clusterRequestNodeCapture(id, targetUs, error, testPulse, videoMs, videoDiv))
             accepted += String(okCount++ ? "," : "") + "\"" + jsonEscapeLocal(id) + "\"";
         else
             failed += String(failCount++ ? "," : "") + "{\"id\":\"" + jsonEscapeLocal(id) +
@@ -1774,7 +1824,8 @@ static void handleClusterShotArchive()
 {
     String message;
     const int64_t target = strtoll(server.arg("target_utc_ms").c_str(), nullptr, 10);
-    const bool ok = target > 0 && clusterShotArchiveRequest(server.arg("node_ids"), target, message);
+    const bool video = server.arg("video") == "1";
+    const bool ok = target > 0 && clusterShotArchiveRequest(server.arg("node_ids"), target, message, video);
     if (target <= 0)
         message = "Zielzeit fehlt";
     server.sendHeader("Cache-Control", "no-store");

@@ -29,7 +29,10 @@ ClusterCaptureShotTiming clusterCaptureLastShotTiming();
 // frameNotBeforeMonoUs (frame-clock sync): frames whose driver timestamp is
 // earlier are dropped; the first later frame is the shot and dispatchUtcUs is
 // its frame start. 0 = take the next frame (dispatch = software dispatch).
-uint16_t clusterCapturePhoto(uint64_t jobId,int64_t targetUtcUs,int64_t &dispatchUtcUs,uint32_t &bytes,int64_t anchorUtcUs,int64_t anchorMonoUs,bool testPulse=false,int64_t frameNotBeforeMonoUs=0);
+// videoMs > 0 (beta191): after the shot frame keep every videoDivider-th
+// sensor frame for videoMs (video clip, PSRAM; the shot frame is frame 0 and
+// stays the photo of the job). Blocks the loop task for the clip length.
+uint16_t clusterCapturePhoto(uint64_t jobId,int64_t targetUtcUs,int64_t &dispatchUtcUs,uint32_t &bytes,int64_t anchorUtcUs,int64_t anchorMonoUs,bool testPulse=false,int64_t frameNotBeforeMonoUs=0,uint32_t videoMs=0,uint8_t videoDivider=1);
 bool clusterCaptureLatestMedia(uint64_t jobId,char uuid[37],int64_t &dispatchUtcUs);
 bool clusterCaptureGetJpeg(const String &uuid,const uint8_t *&bytes,size_t &length);
 // Downscaled copy (~1/8) of a capture result, made on first request; the
@@ -58,3 +61,24 @@ bool clusterCaptureMeasureLineTime(float &lineUs,uint32_t &vts,float &frameMs,St
 String clusterCaptureLocalJson();
 bool clusterCapturePrepareCamera();
 bool clusterCaptureArmed();
+
+// Video clip of the last job (beta191), addressed by the photo UUID (frame 0).
+// Frames sit on the sensor frame grid: slot n starts n * periodUs after frame
+// 0; a slot without a frame (dropped by the driver) is counted in dropped.
+struct ClusterCaptureVideoInfo{
+    bool video=false;
+    uint16_t frames=0,slots=0,dropped=0;
+    uint8_t divider=1;
+    bool truncated=false;       // memory full before the requested length
+    uint32_t requestedMs=0,bytes=0;
+    uint16_t width=0,height=0;
+    int64_t periodUs=0;         // slot length (sensor period x divider)
+    int64_t startUtcUs=0,endUtcUs=0;  // frame 0 start, end of the last slot
+};
+bool clusterCaptureVideoInfo(const String &uuid,ClusterCaptureVideoInfo &info);
+// GET /capture_media with info=1 (JSON), avi=1 (MJPEG AVI), csv=1 (frame
+// times) or frame=<n> (JPEG of frame n); avi/csv take until=<utc_us>: only
+// frames starting more than half a slot before it (common clip end of all
+// nodes). Called by the /capture_media handler after its access check.
+class WebServer;
+void clusterCaptureServeVideo(WebServer &server);

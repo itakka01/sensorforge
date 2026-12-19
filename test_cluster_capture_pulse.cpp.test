@@ -64,6 +64,28 @@ int main() {
     { CHECK(split(buildCommand(true)).size() != 9, "old firmware sees 10 fields and ignores the job");
       CHECK(split(buildCommand(false)).size() == 9, "old firmware still accepts default jobs"); }
 
+    printf("T4b video option v<ms>d<k> (beta191)\n");
+    { auto opt = [](std::vector<std::string> f, ClusterCaptureOptions::Options &o) {
+          std::vector<const char *> ptr; for (auto &x : f) ptr.push_back(x.c_str());
+          return ClusterCaptureOptions::parse(ptr.size(), ptr.data(), o); };
+      ClusterCaptureOptions::Options o;
+      auto f = split(buildCommand(false)); f.push_back("v2000d1");
+      CHECK(opt(f, o) && o.videoMs == 2000 && o.videoDivider == 1 && !o.testPulse, "video 2 s accepted");
+      f.push_back("tp1"); CHECK(opt(f, o) && o.videoMs == 2000 && o.testPulse, "video + test pulse");
+      f = split(buildCommand(true)); f.push_back("v500d3");
+      CHECK(opt(f, o) && o.videoMs == 500 && o.videoDivider == 3 && o.testPulse, "test pulse + video, any order");
+      const char *bad[] = {"v99d1", "v10001d1", "v2000d0", "v2000d5", "v2000", "v02000d1", "v2000d1x", "v-1d1", "vd1"};
+      for (const char *b : bad) { f = split(buildCommand(false)); f.push_back(b);
+          CHECK(!opt(f, o), (std::string("rejected ") + b).c_str()); }
+      f = split(buildCommand(false)); f.push_back("v2000d1"); f.push_back("v1000d1");
+      CHECK(!opt(f, o), "two video tokens rejected");
+      f = split(buildCommand(true)); f.push_back("tp1"); CHECK(!opt(f, o), "two test pulses rejected");
+      char t[16]; ClusterCaptureOptions::formatVideoToken(5000, 2, t, sizeof(t));
+      CHECK(std::string(t) == "v5000d2", "token formatted");
+      ClusterCaptureOptions::formatVideoToken(0, 1, t, sizeof(t)); CHECK(t[0] == 0, "photo: no token");
+      bool tp = true; f = split(buildCommand(false)); f.push_back("v2000d1");
+      CHECK(parseFields(f, tp) && !tp, "test-pulse view accepts video packet"); }
+
     printf("=== Passive GPIO meter event grouping ===\n");
     const int64_t W = 500000;
     printf("T5 nothing received -> no event\n");

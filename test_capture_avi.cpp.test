@@ -1,0 +1,44 @@
+// Host test: MJPEG AVI writer of the cluster video clip (capture_avi.h).
+//   g++ -std=c++17 -Wall -Wextra -I. -x c++ test_capture_avi.cpp.test -o /tmp/test_capture_avi
+//   /tmp/test_capture_avi <out.avi> <frame.jpg>...
+// Writes the given JPEGs as slots 0,1,2,... but leaves slot 2 empty (dropped
+// frame) and checks the file size; the file itself is then checked with
+// ffprobe (frame count, 52 ms per frame) and decoded with ffmpeg.
+#include <stdio.h>
+#include <string>
+#include <vector>
+#include "capture_avi.h"
+
+int main(int argc, char **argv) {
+    if (argc < 4) { fprintf(stderr, "usage: out.avi frame.jpg...\n"); return 2; }
+    std::vector<std::vector<uint8_t>> data;
+    for (int i = 2; i < argc; ++i) {
+        FILE *f = fopen(argv[i], "rb");
+        if (!f) { perror(argv[i]); return 2; }
+        std::vector<uint8_t> b;
+        int c;
+        while ((c = fgetc(f)) != EOF) b.push_back((uint8_t)c);
+        fclose(f);
+        data.push_back(b);
+    }
+    std::vector<CaptureAvi::Frame> frames;
+    uint16_t slot = 0;
+    for (auto &b : data) {
+        if (slot == 2) ++slot;  // dropped frame
+        frames.push_back({b.data(), (uint32_t)b.size(), slot++});
+    }
+    std::string out;
+    const bool ok = CaptureAvi::write(frames.data(), (uint16_t)frames.size(), 52000, 320, 240,
+                                      [&out](const uint8_t *d, size_t n) { out.append((const char *)d, n); return true; });
+    const uint32_t expected = CaptureAvi::totalBytes(frames.data(), (uint16_t)frames.size());
+    printf("%s write, %zu bytes, expected %u, %u slots\n", ok ? "PASS" : "FAIL", out.size(), expected,
+           CaptureAvi::slotCount(frames.data(), (uint16_t)frames.size()));
+    if (!ok || out.size() != expected) { printf("FAIL size\n"); return 1; }
+    FILE *f = fopen(argv[1], "wb");
+    fwrite(out.data(), 1, out.size(), f);
+    fclose(f);
+    bool failed = false;
+    auto failing = [&failed](const uint8_t *, size_t) { failed = true; return false; };
+    printf("%s stops at a failed write\n", !CaptureAvi::write(frames.data(), 1, 52000, 320, 240, failing) && failed ? "PASS" : "FAIL");
+    return 0;
+}

@@ -1,8 +1,9 @@
 # SensorForge - KI-Entwickler-Referenz
 
-**Version:** v87-beta126 + Safety Fixes V3 (Stand: 2026-10-16)
+**Version:** v88-beta190 (Stand: 2026-10-27; erste stabile Version v87 am 2026-10-27, seither Release 88)
 **Projekt:** ESP32-S3 Kamera/Sensor-Firmware mit Cluster-Betrieb
-**Code-Basis:** ~119.000 LOC C++/Arduino in 149 Dateien
+**Code-Basis:** ~131.000 LOC C++/Arduino in 201 Dateien
+**Aktueller Stand, Geräte, offene Punkte:** Kopfabschnitt von `WIEDEREINSTIEG_SENSORFORGE.md`, Details je Version in `CHANGELOG.md`
 **Safety Status:** 13 Critical Fixes implementiert (V1+V2+V3)
 
 ---
@@ -17,8 +18,9 @@ SensorForge ist eine professionelle ESP32-S3 Embedded-Firmware für:
 - Security: ECDSA-Lizenzen, Firmware-Signierung, AES-Verschlüsselung
 
 **Unterstützte Hardware:**
-- Seeed XIAO ESP32S3 Sense (aktiv)
+- Seeed XIAO ESP32S3 Sense (aktiv, Coordinator-fähig)
 - Freenove FNK0085 ESP32-S3 WROOM
+- diymore ESP32-S3 CAM mit OV5640 (`BOARD_DIYMORE_S3CAM`, Freenove-Pinbelegung, nur Cluster-Node)
 
 **Build-System:** Arduino-ESP32 3.3.12 / ESP-IDF 5.5.5
 
@@ -63,6 +65,7 @@ Physical (SD/LittleFS)
 - `webconfig_wifi.cpp`, `webconfig_audio.cpp`, `webconfig_cluster.cpp`, etc. - Sub-Module
 - `webplayer.cpp` (192 KB) - Browser-Player
 - `web_sd_maintenance.cpp` (184 KB) - SD-Wartung
+- `sd_card_erase.cpp/h` - Secure Erase per Löschbefehl der Karte + Markierungsprüfung, Rückfall Überschreiben (beta190)
 - `web_csrf.cpp` - CSRF-Protection
 
 #### Cluster-System (18 Module, **Experimentell**)
@@ -72,6 +75,10 @@ Physical (SD/LittleFS)
 - `cluster_jobs.cpp` - Signierte Remote-Befehle (Ed25519)
 - `cluster_beacon_sync.cpp/h` - Zeitsignal-Modell (Hüllkurve, Versatz + Gangabweichung)
 - `cluster_hw_time_*` (10 Dateien) - GPIO-Testimpuls bei Capture + passives Freenove-Messgerät
+- `cluster_firmware_rollout.cpp` / `firmware_cluster_update.cpp` - Firmware-Update übers Cluster (Coordinator-Rollout, Node-Download, beta158)
+- `cluster_shot_archive.cpp` - Coordinator sammelt die Bilder eines Shots als ZIP auf seiner SD (beta188)
+- `cluster_groups.cpp` - Gruppen-/Montageverwaltung (SFG1)
+- `camera_profile_store.cpp`, `camera_power.h`, `camera_thumbnail.cpp` - Kameraprofil je Sensortyp, Kamera-Standby im Drone Mode, Kleinbilder
 - `streamer.cpp/h` (105 KB) - RTSP/RTP-JPEG, HTTP-MJPEG + **Timer Overflow Protection (V3)**
 - `sync_api.cpp/h` (136 KB) - REST API `/api/v1` + **Integer Overflow Protection (V3)**
 
@@ -415,6 +422,9 @@ SFJC1 empfangen → Signatur prüfen
 - `SFJCR1` - Job Result (Ed25519)
 - `SFJCA1` - Job Receipt (HMAC)
 - `SFJU1`/`SFJUA1` - Firmware-Update-Auftrag/Antwort (HMAC, seit beta158)
+- `SFJK1`/`SFJKA1` - Kameraprofil-Auftrag/Antwort (beta157)
+- `SFJH1`/`SFJHA1` - Scharfschalten/Entschärfen für die Sofortaufnahme (beta162)
+- `SFG1` - Gruppenverwaltung
 
 **Zeitsynchronisation (seit beta147):**
 - Coordinator-Zeitsignal jede Sekunde (Beacon + FollowUp), Node-Modell aus oberer Hüllkurve
@@ -451,7 +461,9 @@ Download: http://<node-ip>/capture_media?uuid=<media-uuid>
 - PSRAM-Rollover: Neuer Job → altes Media gelöscht
 - UUID-Links flüchtig (PSRAM, IP-Wechsel)
 - Max ~3 MB PSRAM-Media
-- Kein automatischer Download zum Coordinator
+- Automatischer Download zum Coordinator nur mit Häkchen „Bilder am Coordinator auf SD als ZIP sammeln“ (beta188, `/cluster_shots/`)
+
+**Seit v87:** Aufnahme am Sensor-Bildtakt (Power-Down, Freigabe zwei Bildperioden vor dem Termin), Scharfschalten + Sofortaufnahme (200 ms Vorlauf), ZIP aller Bilder eines Shots. Gemessen: Bildanfang-Streuung je Shot ~20–150 µs (Software-/Treiberzeitstempel, kein GPIO-Nachweis). Regel OV5640: kein vertikales Kippen (halbiert die Bildrate).
 
 ---
 
@@ -905,7 +917,7 @@ void enterDeepSleep(uint64_t durationUs);
 
 ## ABSCHLUSS
 
-Diese Referenz dokumentiert SensorForge **v87-beta126 + Safety Fixes V3** (Stand: 2026-10-16).
+Diese Referenz dokumentiert SensorForge **v88-beta190** (Stand: 2026-10-27). Die Safety-Fixes V1–V3 stammen aus v87-beta126 (2026-10-16).
 
 **Sicherheitsstatus:**
 ✅ **13 kritische Safety-Fixes implementiert** (V1+V2+V3)

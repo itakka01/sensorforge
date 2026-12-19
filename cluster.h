@@ -104,7 +104,10 @@ size_t clusterFirmwareSnapshotCapacity();
 // One peer by integration id (no snapshot copy).
 bool clusterFirmwarePeer(const char *integrationId, ClusterFirmwareEntry &out);
 
-bool clusterRequestNodeCapture(const String &nodeId, int64_t utcUs, String &error, bool testPulse = false);
+// videoMs > 0: video clip of that length after the shot (SFJC1 "v<ms>d<k>",
+// every videoDivider-th sensor frame; beta191).
+bool clusterRequestNodeCapture(const String &nodeId, int64_t utcUs, String &error, bool testPulse = false,
+                               uint32_t videoMs = 0, uint8_t videoDivider = 1);
 bool clusterRuntimeActive();
 bool clusterLocalIsCoordinator();
 bool clusterRestartRequired();

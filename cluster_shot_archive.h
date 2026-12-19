@@ -15,7 +15,10 @@
 bool clusterShotArchiveSdReady();
 // node_ids: comma separated integration ids whose capture jobs for the shot
 // at targetUtcMs are already queued (call right after scheduling).
-bool clusterShotArchiveRequest(const String &nodeIds, int64_t targetUtcMs, String &message);
+// video (beta191): the shot is a video clip - the archive holds one AVI per
+// node, cut to the common clip end of all nodes (the node with the least
+// memory sets the length), plus each node's frame times (CSV).
+bool clusterShotArchiveRequest(const String &nodeIds, int64_t targetUtcMs, String &message, bool video = false);
 // Loop task: watches the capture jobs and starts the collection.
 void clusterShotArchiveLoop();
 // Collection task running (SD download of an archive is refused meanwhile).

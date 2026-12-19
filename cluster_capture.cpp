@@ -7,11 +7,14 @@
 #include "sync_api.h"
 #include "camera_thumbnail.h"
 #include "camera_power.h"
+#include "capture_avi.h"
 #include "esp_camera.h"
 #include "esp_timer.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include <string.h>
+#include <time.h>
+#include <WebServer.h>
 
 extern bool recording;
 extern bool cameraInitialized;
@@ -35,6 +38,23 @@ constexpr uint16_t kThumbMinWidth=160;
 Frame slots[kMaxFrames];
 size_t count=0;
 uint64_t activeJob=0;
+// Video clip of the job (beta191). Frame 0 is the shot frame and points to the
+// photo slot's bytes (freed with the slot); the others own their copies.
+struct VideoFrame{uint8_t *bytes;uint32_t length;int64_t startUtcUs;uint16_t slot;};
+constexpr uint16_t kMaxVideoFrames=400;
+// PSRAM left free for everything else (live frames, web pages, cluster tables).
+constexpr size_t kVideoPsramReserve=1536UL*1024UL;
+VideoFrame *video=nullptr;
+uint16_t videoCount=0;
+char videoUuid[37]={};
+ClusterCaptureVideoInfo videoMeta;
+void videoClear(){
+    if(video){
+        for(uint16_t i=1;i<videoCount;++i)if(video[i].bytes)heap_caps_free(video[i].bytes);
+        heap_caps_free(video);
+    }
+    video=nullptr;videoCount=0;videoUuid[0]='\0';videoMeta=ClusterCaptureVideoInfo{};
+}
 void generateUuid(char *out) {
     uint8_t b[16];
     for (int i=0;i<16;i+=4) {
@@ -50,6 +70,7 @@ void clusterCaptureBeginJob(uint64_t jobId){
     if(!jobId)return;
     // Capture lifecycle is single-threaded in loopTask. Clear at job acceptance,
     // not on read/download, so every run has a defined beginning.
+    videoClear();
     for(auto &f:slots){if(f.bytes)heap_caps_free(f.bytes);if(f.thumb)heap_caps_free(f.thumb);f=Frame{};}
     count=0;activeJob=jobId;
 }
@@ -139,7 +160,73 @@ void clusterCapturePreDrain(){
     }
     lastShot.drainEndUs=esp_timer_get_time();
 }
-uint16_t clusterCapturePhoto(uint64_t jobId,int64_t targetUtcUs,int64_t &dispatchUtcUs,uint32_t &bytes,int64_t anchorUtcUs,int64_t anchorMonoUs,bool testPulse,int64_t frameNotBeforeMonoUs) {
+// Video clip after the shot frame: every frame of the running sensor until
+// durationMs after frame 0, placed on the frame grid by its driver timestamp
+// (a frame the driver dropped leaves an empty slot, so the clip keeps its
+// timing). Runs in the loop task; fb_get waits for each frame, the copy to
+// PSRAM (~1 ms) is far shorter than a frame period.
+static void recordVideo(const Frame &first,int64_t ts0,int64_t anchorUtcUs,int64_t anchorMonoUs,
+                        uint32_t durationMs,uint8_t divider){
+    videoClear();
+    if(divider<1)divider=1;
+    int64_t period=framePeriodUs;
+    const int64_t durationUs=(int64_t)durationMs*1000LL;
+    uint32_t cap=(uint32_t)(durationUs/((period>10000?period:10000)*divider))+4;
+    if(cap>kMaxVideoFrames)cap=kMaxVideoFrames;
+    video=static_cast<VideoFrame*>(heap_caps_calloc(cap,sizeof(VideoFrame),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+    if(!video)return;
+    // Frame start on the same clock as all later frames (driver timestamp).
+    video[0]={first.bytes,(uint32_t)first.length,anchorUtcUs+(ts0-anchorMonoUs),0};
+    videoCount=1;
+    memcpy(videoUuid,first.uuid,sizeof(videoUuid));
+    videoMeta.video=true;videoMeta.divider=divider;videoMeta.requestedMs=durationMs;
+    videoMeta.width=first.width;videoMeta.height=first.height;videoMeta.bytes=(uint32_t)first.length;
+    // Upper bound if frames stop coming (camera fault): never hold the loop
+    // task much longer than the clip itself.
+    const int64_t giveUpUs=esp_timer_get_time()+durationUs+1500000LL;
+    int64_t prevTs=ts0;
+    uint16_t lastSlot=0;
+    while(esp_timer_get_time()<giveUpUs){
+        camera_fb_t *fb=esp_camera_fb_get();
+        if(!fb)break;
+        const int64_t ts=frameTsUs(fb);
+        if(ts<=prevTs){esp_camera_fb_return(fb);continue;}  // older, queued frame
+        // Without a measured period the first spacing is the period; a clearly
+        // shorter spacing corrects an estimate that came out as a multiple
+        // (it would map two frames onto one slot).
+        {const int64_t d=ts-prevTs;
+         if(d>10000&&d<250000&&(!period||d<period*3/4))period=d;}
+        prevTs=ts;
+        const int64_t rel=ts-ts0;
+        const int64_t p=period?period:rel;
+        // Frames starting in the last half period or later belong after the clip.
+        if(rel+p/2>=durationUs){esp_camera_fb_return(fb);break;}
+        const uint32_t index=(uint32_t)((rel+p/2)/p);
+        if(index%divider){esp_camera_fb_return(fb);continue;}
+        const uint32_t slot=index/divider;
+        if(slot<=lastSlot){esp_camera_fb_return(fb);continue;}
+        if(videoCount>=cap||fb->format!=PIXFORMAT_JPEG||!fb->buf||!fb->len||
+           heap_caps_get_free_size(MALLOC_CAP_SPIRAM)<kVideoPsramReserve+fb->len){
+            videoMeta.truncated=videoCount>=cap||fb->format==PIXFORMAT_JPEG;
+            esp_camera_fb_return(fb);break;
+        }
+        uint8_t *copy=static_cast<uint8_t*>(heap_caps_malloc(fb->len,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+        if(!copy){videoMeta.truncated=true;esp_camera_fb_return(fb);break;}
+        memcpy(copy,fb->buf,fb->len);
+        const uint32_t length=fb->len;
+        esp_camera_fb_return(fb);
+        video[videoCount++]={copy,length,anchorUtcUs+(ts-anchorMonoUs),(uint16_t)slot};
+        videoMeta.bytes+=length;
+        lastSlot=(uint16_t)slot;
+    }
+    videoMeta.periodUs=(period?period:100000)*divider;
+    videoMeta.frames=videoCount;
+    videoMeta.slots=lastSlot+1;
+    videoMeta.dropped=videoMeta.slots-videoCount;
+    videoMeta.startUtcUs=video[0].startUtcUs;
+    videoMeta.endUtcUs=video[0].startUtcUs+(int64_t)videoMeta.slots*videoMeta.periodUs;
+}
+uint16_t clusterCapturePhoto(uint64_t jobId,int64_t targetUtcUs,int64_t &dispatchUtcUs,uint32_t &bytes,int64_t anchorUtcUs,int64_t anchorMonoUs,bool testPulse,int64_t frameNotBeforeMonoUs,uint32_t videoMs,uint8_t videoDivider) {
     bytes=0;dispatchUtcUs=0;
     if(jobId!=activeJob)return 5;
     if(count>=kMaxFrames)return 6; // Job full: NEVER overwrite earlier synchronized images.
@@ -235,6 +322,7 @@ uint16_t clusterCapturePhoto(uint64_t jobId,int64_t targetUtcUs,int64_t &dispatc
     f.target=targetUtcUs;f.dispatch=dispatchUtcUs;
     generateUuid(f.uuid);
     bytes=(uint32_t)size;
+    if(videoMs)recordVideo(f,lastShot.frameTimestampUs,anchorUtcUs,anchorMonoUs,videoMs,videoDivider);
     return 0;
 }
 bool clusterCaptureLatestMedia(uint64_t jobId,char uuid[37],int64_t &dispatchUtcUs){
@@ -371,4 +459,96 @@ String clusterCaptureLocalJson(){
             "\",\"dispatch_utc_us\":\""+String(dispatchBuf)+"\"}";
     }
     return s+"]";
+}
+
+bool clusterCaptureVideoInfo(const String &uuid,ClusterCaptureVideoInfo &info){
+    info=ClusterCaptureVideoInfo{};
+    const uint8_t *b=nullptr;size_t l=0;
+    if(!clusterCaptureGetJpeg(uuid,b,l))return false;
+    if(video&&videoCount&&uuid.equals(videoUuid))info=videoMeta;
+    return true;
+}
+namespace {
+// Frames of the clip starting more than half a slot before untilUtcUs
+// (0 = all); the clip is cut after the last of them.
+uint16_t videoFramesUntil(int64_t untilUtcUs){
+    if(!untilUtcUs)return videoCount;
+    uint16_t n=0;
+    while(n<videoCount&&video[n].startUtcUs+videoMeta.periodUs/2<untilUtcUs)++n;
+    return n?n:1;
+}
+bool writeAll(WiFiClient &c,const uint8_t *data,size_t length){
+    while(length){
+        const size_t n=c.write(data,length>8192?8192:length);
+        if(!n)return false;
+        data+=n;length-=n;
+    }
+    return true;
+}
+// MJPEG AVI of the first frames of the clip (capture_avi.h).
+void serveAvi(WebServer &server,uint16_t frames){
+    CaptureAvi::Frame *list=static_cast<CaptureAvi::Frame*>(
+        heap_caps_malloc(sizeof(CaptureAvi::Frame)*frames,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+    if(!list){server.send(503,"text/plain","no memory");return;}
+    for(uint16_t i=0;i<frames;++i)list[i]={video[i].bytes,video[i].length,video[i].slot};
+    server.sendHeader("Content-Disposition","attachment; filename=\""+server.arg("uuid")+".avi\"");
+    server.setContentLength(CaptureAvi::totalBytes(list,frames));
+    server.send(200,"video/x-msvideo","");
+    WiFiClient c=server.client();
+    CaptureAvi::write(list,frames,(uint32_t)videoMeta.periodUs,videoMeta.width,videoMeta.height,
+                      [&c](const uint8_t *d,size_t n){return writeAll(c,d,n);});
+    heap_caps_free(list);
+}
+String utcText(int64_t us){
+    const time_t sec=(time_t)(us/1000000LL);
+    struct tm t={};gmtime_r(&sec,&t);
+    char out[40];
+    snprintf(out,sizeof(out),"%04d-%02d-%02dT%02d:%02d:%02d.%06ldZ",t.tm_year+1900,t.tm_mon+1,t.tm_mday,
+             t.tm_hour,t.tm_min,t.tm_sec,(long)(us%1000000LL));
+    return out;
+}
+String usText(int64_t us){char b[24];snprintf(b,sizeof(b),"%lld",(long long)us);return b;}
+}
+void clusterCaptureServeVideo(WebServer &server){
+    const String uuid=server.arg("uuid");
+    ClusterCaptureVideoInfo info;
+    if(!clusterCaptureVideoInfo(uuid,info)){
+        server.send(404,"text/plain","Photo not available (expired, unknown or rebooted)");return;
+    }
+    server.sendHeader("Cache-Control","no-store");
+    server.sendHeader("Access-Control-Allow-Origin","*");
+    if(server.hasArg("info")){
+        String j=String("{\"video\":")+(info.video?"true":"false");
+        if(info.video)
+            j+=",\"frames\":"+String(info.frames)+",\"slots\":"+String(info.slots)+",\"dropped\":"+String(info.dropped)+
+               ",\"divider\":"+String(info.divider)+",\"truncated\":"+(info.truncated?"true":"false")+
+               ",\"requested_ms\":"+String((unsigned long)info.requestedMs)+",\"bytes\":"+String((unsigned long)info.bytes)+
+               ",\"width\":"+String(info.width)+",\"height\":"+String(info.height)+
+               ",\"period_us\":"+usText(info.periodUs)+",\"start_utc_us\":\""+usText(info.startUtcUs)+
+               "\",\"end_utc_us\":\""+usText(info.endUtcUs)+"\"";
+        server.send(200,"application/json",j+"}");return;
+    }
+    if(!info.video){server.send(404,"text/plain","No video for this capture");return;}
+    const int64_t until=server.hasArg("until")?strtoll(server.arg("until").c_str(),nullptr,10):0;
+    const uint16_t frames=videoFramesUntil(until);
+    if(server.hasArg("frame")){
+        const long n=server.arg("frame").toInt();
+        if(n<0||n>=videoCount){server.send(404,"text/plain","No such frame");return;}
+        server.sendHeader("Content-Disposition","inline; filename=\""+uuid+"_"+String(n)+".jpg\"");
+        server.setContentLength(video[n].length);
+        server.send(200,"image/jpeg","");
+        WiFiClient c=server.client();
+        writeAll(c,video[n].bytes,video[n].length);
+        return;
+    }
+    if(server.hasArg("csv")){
+        String csv="frame;slot;start_utc;start_utc_us;rel_us;bytes\n";
+        for(uint16_t i=0;i<frames;++i)
+            csv+=String(i)+";"+String(video[i].slot)+";"+utcText(video[i].startUtcUs)+";"+usText(video[i].startUtcUs)+";"+
+                 usText(video[i].startUtcUs-video[0].startUtcUs)+";"+String((unsigned long)video[i].length)+"\n";
+        server.sendHeader("Content-Disposition","attachment; filename=\""+uuid+"_frames.csv\"");
+        server.send(200,"text/csv; charset=utf-8",csv);return;
+    }
+    if(server.hasArg("avi")){serveAvi(server,frames);return;}
+    server.send(400,"text/plain","info, avi, csv or frame expected");
 }
