@@ -21,7 +21,7 @@ Alle 10 Geräte laufen mit v88-beta190. v88-beta191 (synchrone Videoclips) ist g
 - Bauen: `tools/flash_board.sh --compileall` (alle Boards) oder `tools/flash_board.sh <board> [--ota-only]`; legt das signierte WLAN-Paket an und aktualisiert das Manifest `http://172.16.254.130/sensorforge-ota/manifest.json` (lokaler Apache).
 - Verteilen: Seite „Firmware im Cluster“ am Coordinator (Nodes nacheinander, aktuelle werden übersprungen, danach „Coordinator aktualisieren“), einzelnes Gerät per Browser-Upload, oder USB über `flash_board.sh` (ohne Löschen). Nie `merged.bin` oder `erase_flash`.
 - Version: `sensorforge_version.h` (Schema vNN-betaMM, jede Änderung neue Beta), Eintrag oben in `CHANGELOG.md`, Sichern mit `./push.sh "<version>_<stichwort>"`.
-- Signierschlüssel ist bewusst noch der DEV-Schlüssel im Repo (Wechsel erst vor öffentlichem Einsatz).
+- Signierschlüssel ist bewusst noch der DEV-Schlüssel im Repo-Ordner (Wechsel erst vor öffentlichem Einsatz). Die `*.pem` sind git-ignoriert, also **nicht auf GitHub**; Original nur im Repo-Ordner am NAS (nächtliches ai1-Backup, Archiv auf demselben NAS). **Nur eine Kopie** liegt zusätzlich in `~/.config/sensorforge/keys/` auf ai1 (2026-12-19, chmod 600) – bei einem Schlüsselwechsel dort erneuern. Kopie außer Haus (USB-Stick/Tresor) legt der Nutzer selbst an, noch offen.
 
 ## Was seit beta153 dazugekommen ist
 
