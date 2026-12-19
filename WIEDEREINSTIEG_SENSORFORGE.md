@@ -30,6 +30,21 @@ Alle 10 Geräte laufen mit v88-beta190. v88-beta191 (synchrone Videoclips) ist g
 - **Synchrone Aufnahme** (beta161–184, stabil als **v87**): Scharfschalten + Sofortaufnahme (200 ms), Aufnahme am Sensor-Bildtakt, ZIP aller Bilder eines Shots. Dauertest beta184: 41 Shots × 6 diymore alle erfolgreich, Bildanfang-Streuung 17–143 µs.
 - **v88** (beta186–190): Gerätedetails als Popup, Shot-Archiv als ZIP auf der SD des Coordinators (beta188), Häkchen-Layout (beta189), **SD Secure Erase mit dem Löschbefehl der Karte** (beta190: 32 GB in 2–5 s mit Nachweis über 64 Markierungssektoren, Rückfall Überschreiben; SD Format auch ohne Dateisystem). Getestet auf devxiao2, devxiao1 (SPI) und devfreenove1 (SD_MMC).
 
+## Beim nächsten Hochfahren zuerst (nach dem Umzug, Stand 2026-12-19)
+
+Am 19.12.2026 ist SensorForge aufs NAS umgezogen; seither lief kein Gerät. In dieser Reihenfolge prüfen:
+
+1. **Netz der Boards klären:** Sendet das alte WLAN (192.168.0.x) noch, oder hängen die Boards jetzt im Büro-Netz 172.16.254.x bzw. an einem eigenen Router? Von ai1 aus war am 19.12. kein Board erreichbar (auch nicht der Coordinator 192.168.0.3), ai1 hat keine Route nach 192.168.0.x.
+2. **Router:** Ist 172.16.254.130 für ai1 fest vergeben? (Projektmanager hat beim Nutzer nachgefragt.)
+3. **Erreichbarkeit:** Kommen die Boards an `http://172.16.254.130/sensorforge-ota/manifest.json`? (Von ai1 selbst: HTTP 200.)
+4. **Coordinator:** Unter „Cluster koordinieren → Firmware im Cluster“ die neue Manifest-URL `http://172.16.254.130/sensorforge-ota/manifest.json` eintragen (alt: 192.168.0.200).
+5. **Geräte-IPs neu erfassen** und die Gerätetabelle oben aktualisieren.
+6. **Bauen und Flashen vom NAS aus prüfen:** `tools/flash_board.sh` (Builds in `~/build/sensorforge_builds`; XIAO-Testbau am 19.12. ok, 91 s). Ein Board per USB flashen, eines per „Firmware im Cluster“ (WLAN-Update), damit beide Wege nach dem Umzug einmal belegt sind.
+7. **Arduino IDE** einmal über `./start_ide.sh` starten (AppImage jetzt in `_umfeld/`, Sketchbook auf `_umfeld/Freenove_ESP32_S3_WROOM_Board-main/C/Sketches`); die Listen „Zuletzt geöffnet“ zeigen noch auf das gelöschte `~/ESP32_Board`.
+8. Danach weiter mit den offenen Punkten unten, zuerst beta191.
+
+Hinweis ai1: Builds und große Kopien mit `nice -n 19 ionice -c3` und höchstens 12 Kernen; Live-Sendung hat Vorrang.
+
 ## Offene Punkte
 
 - **beta191 Videoclips auf Hardware testen** (Ausrollen, 2-s-Video mit den diymore, Gleichlauf über `_frames.csv`, SD-Archiv, Wiedergabe) – siehe CHANGELOG.
