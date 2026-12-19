@@ -4,14 +4,14 @@
 WAS DAS SKRIPT MACHT
   1. Sammeln: nimmt die angegebenen .bin-Dateien oder sucht selbst den
      neuesten Build je Board in
-       ../sensorforge_builds/<board>/sensorforge.ino.bin   (tools/flash_board.sh)
+       ~/build/sensorforge_builds/<board>/sensorforge.ino.bin   (tools/flash_board.sh)
        ~/.cache/arduino/sketches/*/sensorforge.ino.bin      (Arduino IDE)
      Board und Version stehen im Image (Marker). Ohne --any-release werden nur
      Builds der Version aus sensorforge_version.h genommen.
   2. Signieren: legt je Build ein Paket an
-       ../sensorforge_builds/ota/firmware/<board>/<version>.sfw
+       ~/build/sensorforge_builds/ota/firmware/<board>/<version>.sfw
      Ein unverändertes Image wird nicht neu signiert. Alte Pakete bleiben liegen.
-  3. Manifest: schreibt ../sensorforge_builds/ota/manifest.json mit GENAU EINEM
+  3. Manifest: schreibt ~/build/sensorforge_builds/ota/manifest.json mit GENAU EINEM
      Eintrag je Board – normalerweise der höchsten vorhandenen Version.
   4. Bereitstellen: kopiert das Manifest und genau die darin genannten Pakete
      in den lokalen Webserver (Apache), Ordner /var/www/html/sensorforge-ota,
@@ -35,7 +35,7 @@ VERSION FESTLEGEN (PIN) – z. B. FÜR EIN DOWNGRADE
   steht stattdessen für jedes Board genau diese Version im Manifest (das
   Paket muss im Ordner liegen; Boards ohne diese Version fehlen dann im
   Manifest und werden beim Rollout übersprungen bzw. melden "keine neuere
-  Version"). Der Pin wird in ../sensorforge_builds/ota/pin.txt GESPEICHERT
+  Version"). Der Pin wird in ~/build/sensorforge_builds/ota/pin.txt GESPEICHERT
   und gilt auch für spätere Läufe – auch für die automatischen Läufe aus
   tools/flash_board.sh –, bis er mit --unpin aufgehoben wird. Jeder Lauf
   zeigt deutlich an, ob ein Pin aktiv ist.
@@ -76,7 +76,8 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 import sensorforge_firmware_sign as signer  # noqa: E402
 
-DEFAULT_OUT = REPO.parent / "sensorforge_builds" / "ota"
+BUILD_ROOT = Path(os.environ.get("SF_BUILD_ROOT") or Path.home() / "build" / "sensorforge_builds")
+DEFAULT_OUT = BUILD_ROOT / "ota"
 DEFAULT_KEY = REPO / "sensorforge_firmware_private_DEV.pem"
 DEFAULT_PORT = 8765
 # Local Apache (DocumentRoot /var/www/html, writable by the user): packages and
@@ -129,7 +130,7 @@ def collect_images(explicit: list[str], want_release: str | None) -> list[tuple[
                 raise SystemExit(f"{path}: Version {info[1]}, erwartet {want_release} (sonst --any-release)")
             out.append((info[0], path))
         return out
-    candidates = sorted((REPO.parent / "sensorforge_builds").glob("*/sensorforge.ino.bin"))
+    candidates = sorted(BUILD_ROOT.glob("*/sensorforge.ino.bin"))
     candidates += sorted(Path.home().glob(".cache/arduino/sketches/*/sensorforge.ino.bin"))
     chosen: dict[str, tuple[float, Path]] = {}
     for path in candidates:

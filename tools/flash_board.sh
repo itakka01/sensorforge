@@ -18,17 +18,17 @@
 #
 # Was das Skript tut:
 #   1. Kopiert die Quelldateien des Sketch-Ordners nach
-#      ../sensorforge_builds/.work/<board>/ und stellt dort board_config.h
+#      ~/build/sensorforge_builds/.work/<board>/ und stellt dort board_config.h
 #      auf das gewählte Board. Die board_config.h im Sketch-Ordner bleibt
 #      unverändert.
 #   2. Baut mit dem arduino-cli der Arduino IDE (gleicher Core, gleiche
 #      Einstellungen wie in der IDE, ohne "Erase All Flash").
-#      Ergebnis: ../sensorforge_builds/<board>/ (außerhalb des Git-Repos).
+#      Ergebnis: ~/build/sensorforge_builds/<board>/ (außerhalb des Git-Repos).
 #      Unveränderte Quellen werden nicht erneut gebaut.
 #   3. Prüft die Größe gegen die echte Partition (tools/check_firmware_size.py).
 #   4. Legt das signierte WLAN-Update-Paket an (tools/sf_firmware_publish.py):
-#      ../sensorforge_builds/ota/firmware/<board>/<release>.sfw und
-#      ../sensorforge_builds/ota/manifest.json (neueste Version je Board).
+#      ~/build/sensorforge_builds/ota/firmware/<board>/<release>.sfw und
+#      ~/build/sensorforge_builds/ota/manifest.json (neueste Version je Board).
 #      und kopiert Manifest + Pakete in den lokalen Apache
 #      (/var/www/html/sensorforge-ota, URL .../sensorforge-ota/manifest.json).
 #   5. Flasht Bootloader, Partitionstabelle, boot_app0 und App - genau wie die
@@ -42,7 +42,7 @@
 set -u
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-OUT_ROOT=${SF_BUILD_ROOT:-$(dirname "$REPO")/sensorforge_builds}
+OUT_ROOT=${SF_BUILD_ROOT:-$HOME/build/sensorforge_builds}
 CLI_CONFIG=${ARDUINO_CLI_CONFIG:-$HOME/.arduinoIDE/arduino-cli.yaml}
 CLI_CACHE=$HOME/.cache/sensorforge/arduino-cli
 BAUD=921600
@@ -156,7 +156,7 @@ find_cli() {
     fi
     # Extract only arduino-cli from the Arduino IDE AppImage (once).
     local app
-    app=$(ls -1t "$(dirname "$REPO")"/arduino-ide_*.AppImage 2>/dev/null | head -1)
+    app=$(ls -1t "$REPO"/_umfeld/arduino-ide_*.AppImage "$(dirname "$REPO")"/arduino-ide_*.AppImage 2>/dev/null | head -1)
     [ -n "$app" ] || return 1
     echo "arduino-cli wird einmalig aus $(basename "$app") entnommen ..." >&2
     local tmp
@@ -301,7 +301,7 @@ fi
 # ---------------------------------------------------------------- tools
 
 DATA_DIR=$(arduino_data_dir)
-CLI=$(find_cli) || die "arduino-cli nicht gefunden. Arduino IDE AppImage in $(dirname "$REPO") erwartet oder ARDUINO_CLI=/pfad/arduino-cli setzen."
+CLI=$(find_cli) || die "arduino-cli nicht gefunden. Arduino IDE AppImage in $REPO/_umfeld erwartet oder ARDUINO_CLI=/pfad/arduino-cli setzen."
 ESPTOOL=$(find_esptool "$DATA_DIR")
 [ -n "$ESPTOOL" ] || die "esptool nicht gefunden unter $DATA_DIR/packages/esp32/tools/esptool_py/"
 command -v python3 >/dev/null 2>&1 || die "python3 fehlt (für die Größenprüfung)."

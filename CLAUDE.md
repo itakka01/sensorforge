@@ -886,7 +886,7 @@ void enterDeepSleep(uint64_t durationUs);
 ### Wichtige Pfade
 
 ```
-/home/itakka/ESP32_Board/sensorforge/
+/mnt/nas1data/itakka/exapan/sensorforge/   (seit 2026-12-19; vorher ~/ESP32_Board/sensorforge)
 ├── sensorforge.ino              # Entry-Point
 ├── board_config.h               # Board-Auswahl
 ├── config.cpp (268 KB)          # Zentrale Config

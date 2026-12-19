@@ -48,3 +48,6 @@ temp.txt
 
 # SensorForge-Monitor: Skripte/Konfiguration werden gesichert, Testdaten nicht
 sensorforge_monitor/sensorforge_tests/
+
+# Umfeld neben dem Repo (Builds, Installer, Altstände) - nur auf dem NAS
+_umfeld/

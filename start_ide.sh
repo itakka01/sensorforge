@@ -9,7 +9,7 @@
 # Das Script kann von jedem Verzeichnis aus gestartet werden.
 #
 # Arduino IDE liegt unter:
-#   $HOME/ESP32_Board/
+#   <Repo>/_umfeld/  (NAS: /mnt/nas1data/itakka/exapan/sensorforge/_umfeld)
 #
 # Das Script prüft automatisch, ob Ubuntu unprivilegierte
 # User-Namespaces per AppArmor einschränkt.
@@ -21,7 +21,7 @@
 #   Arduino IDE wird normal gestartet.
 # ------------------------------------------------------------
 
-ARDUINO_DIR="$HOME/ESP32_Board"
+ARDUINO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_umfeld"
 IDE="$ARDUINO_DIR/arduino-ide_2.3.10_Linux_64bit.AppImage"
 
 echo "----------------------------------------"
