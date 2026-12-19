@@ -250,6 +250,35 @@ source_hash() {
     } | sha1sum | cut -d' ' -f1
 }
 
+# Warn when a published/flashed firmware is not saved in Git: uncommitted
+# changes or commits not yet pushed. Only warns, never blocks. Checks the
+# local tracking ref without fetching (works offline).
+# beta191 was built and put into the manifest on 2026-10-29 but only
+# committed on 2026-12-19 - this makes such a gap visible right away.
+warn_unsaved_git() {
+    [ "${SF_SKIP_GIT_WARN:-0}" = 1 ] && return 0
+    git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 0
+    local changes ahead=""
+    changes=$(git -C "$REPO" status --porcelain 2>/dev/null | wc -l)
+    if git -C "$REPO" rev-parse --verify -q '@{u}' >/dev/null 2>&1; then
+        ahead=$(git -C "$REPO" rev-list --count '@{u}..HEAD' 2>/dev/null)
+    fi
+    [ "$changes" -gt 0 ] || [ "${ahead:-0}" -gt 0 ] || return 0
+    echo
+    echo "    *************************************************************"
+    echo "    WARNUNG: Diese Firmware ist nicht vollständig in Git gesichert."
+    [ "$changes" -gt 0 ] &&
+        echo "    - $changes uncommittete Änderung(en) im Repo (git status)"
+    [ "${ahead:-0}" -gt 0 ] &&
+        echo "    - $ahead Commit(s) noch nicht auf GitHub (git push)"
+    echo "    Sichern: ./push.sh \"$(release_tag)_<stichwort>\""
+    echo "    *************************************************************"
+}
+
+release_tag() {
+    sed -n 's/^#define SENSORFORGE_RELEASE_TAG "\(.*\)".*/\1/p' "$REPO/sensorforge_version.h" | head -1
+}
+
 list_ports() {
     local p
     for p in /dev/ttyACM* /dev/ttyUSB*; do
@@ -289,12 +318,13 @@ done
 if [ "$BOARD" = all ]; then
     [ "$OTA_ONLY" = 1 ] || die "'all' nur zusammen mit --ota-only (geflasht wird immer ein Board)."
     for b in "${BOARDS[@]}"; do
-        "${BASH_SOURCE[0]}" "$b" --ota-only $([ "$REBUILD" = 1 ] && echo --rebuild) || die "$b fehlgeschlagen."
+        SF_SKIP_GIT_WARN=1 "${BASH_SOURCE[0]}" "$b" --ota-only $([ "$REBUILD" = 1 ] && echo --rebuild) || die "$b fehlgeschlagen."
     done
     echo
     echo "Alle Boards gebaut und als WLAN-Paket bereit."
     echo "Manifest-URL für \"Firmware im Cluster\" am Coordinator:"
     echo "    $(python3 "$REPO/tools/sf_firmware_publish.py" --url)"
+    warn_unsaved_git
     exit 0
 fi
 
@@ -392,6 +422,7 @@ fi
 if [ "$OTA_ONLY" = 1 ]; then
     info "Fertig: $BOARD gebaut, WLAN-Paket bereit (nicht geflasht)."
     echo "    Manifest-URL: $(python3 "$REPO/tools/sf_firmware_publish.py" --url)"
+    warn_unsaved_git
     exit 0
 fi
 
@@ -465,6 +496,7 @@ done
     write-flash "${FLASH_OPTS[@]}" "${PART_ARGS[@]}" || die "Flashen fehlgeschlagen."
 
 info "Fertig: $BOARD an $PORT geflasht."
+warn_unsaved_git
 
 # ---------------------------------------------------------------- monitor
 
