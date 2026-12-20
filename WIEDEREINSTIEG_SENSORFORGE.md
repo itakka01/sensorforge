@@ -33,7 +33,7 @@ Beschlossen mit Lena (Chat licensecare): SensorForge nutzt das gemeinsame Lizenz
 
 ## Geräte (IPs Stand 2026-10, WLAN damals 192.168.0.x)
 
-Seit 2026-12: Repo auf dem NAS (`/mnt/nas1data/itakka/exapan/sensorforge`), Builds in `~/build/sensorforge_builds`. Der OTA-Server ist ai1 im Büro-Netz **172.16.254.130** (fest eingestellt in `tools/sf_firmware_publish.py`, `SF_OTA_HOST`). Die Boards müssen diese Adresse erreichen; am Coordinator unter „Firmware im Cluster“ die neue Manifest-URL eintragen. Die Geräte-IPs unten sind noch die alten und müssen nach dem Netzwechsel neu erfasst werden.
+Seit 2026-12: Repo auf dem NAS (`/mnt/nas1data/itakka/exapan/sensor`, bis 2026-12-20 `exapan/sensorforge`; Ordner nur umbenannt, Git-Remote unverändert), Builds in `~/build/sensorforge_builds`. Der OTA-Server ist ai1 im Büro-Netz **172.16.254.130** (fest eingestellt in `tools/sf_firmware_publish.py`, `SF_OTA_HOST`). Die Boards müssen diese Adresse erreichen; am Coordinator unter „Firmware im Cluster“ die neue Manifest-URL eintragen. Die Geräte-IPs unten sind noch die alten und müssen nach dem Netzwechsel neu erfasst werden.
 
 | Gerät | IP | Board | Rolle / Besonderheit |
 |---|---|---|---|

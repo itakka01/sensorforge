@@ -9,7 +9,7 @@
 # Das Script kann von jedem Verzeichnis aus gestartet werden.
 #
 # Arduino IDE liegt unter:
-#   <Repo>/_umfeld/  (NAS: /mnt/nas1data/itakka/exapan/sensorforge/_umfeld)
+#   <Repo>/_umfeld/  (NAS: /mnt/nas1data/itakka/exapan/sensor/_umfeld)
 #
 # Das Script prüft automatisch, ob Ubuntu unprivilegierte
 # User-Namespaces per AppArmor einschränkt.
