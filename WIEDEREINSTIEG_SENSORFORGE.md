@@ -23,6 +23,13 @@ Beschlossen mit Lena (Chat licensecare): SensorForge nutzt das gemeinsame Lizenz
 | c001–c006 | | | |
 | weitere Kameras | | | |
 
+## ⏳ SCHWEBEND: „ExaPan Sensor“ und erster Verkauf (vermerkt 2026-12-20)
+
+- **Webseite:** SensorForge soll als **ExaPan Sensor** auf der ExaPan-Seite als fertiges Produkt erscheinen (zuerst nur Information, Download später). Wer was macht, entscheidet der **Projektmanager**. Dieser Chat liefert bei Bedarf eine Faktenliste (Funktionen, gemessene Werte, gedeckte Formulierungen) an den Marketing-Chat. Kernaussage: „Ihre Daten verlassen Ihr Netz nicht“ (keine Cloud, kein Konto, Lizenz offline) – nicht „keine chinesischen Bauteile“ (ESP32 von Espressif). Messwerte als gemessen angeben („im Test 17–143 µs“), nicht als Garantie.
+- **Umbenennung:** nur der **sichtbare Name** (`branding.h`, UI-/Sprachtexte, Logs, ONVIF-Name, Doku). **Nie ändern:** interne Kennungen wie `SENSORFORGE-HWID-V1` (Hardware-ID/Lizenzen), `SENSORFORGE-STORAGE-*`, `SENSORFORGE-SD-ENC-V1`, `SENSORFORGE-CONFIG-SECRETS-V1` (verschlüsselte Daten), `SensorForge/ESP-NOW/time/HMAC/v1` (Cluster); Ordner, Repo, `sensorforge.ino`, Werkzeuge bleiben. Aufwand ca. ½ Tag + Build.
+- **Vor dem ersten Verkauf (ca. 1–2 Tage):** (1) neuer Firmware-Signierschlüssel statt DEV; (2) Lizenz-Altpfad SF1/SF2 + DEV-Schlüsselbund raus (siehe Abschnitt IL1 oben), Produktionsschlüssel des Lizenzsystems auf USB sichern und von ai1 löschen (`itakka_licensecare/TODO_NUTZER.md`); (3) festes Standard-Passwort `sensorforgeweb1234` ersetzen (je Gerät eigenes oder beim ersten Start setzen); (4) Zeitserver einstellbar machen – heute fest `pool.ntp.org`/`time.google.com` (`sensorforge.ino` ~2719, `onvif.cpp` ~896), Standard eigener Router/Server; (5) Verkaufsversion auf Hardware getestet (beta191/192 sind es noch nicht).
+- **Rechtlich (Nutzer):** Wortmarke „ExaPan“ eintragen lassen; Lizenzbedingungen/Datenschutz/Impressum prüfen lassen; **CE/RED** nötig, falls fertige Geräte unter ExaPan verkauft werden (nicht bei reinem Software-/Lizenzverkauf).
+
 ## Geräte (IPs Stand 2026-10, WLAN damals 192.168.0.x)
 
 Seit 2026-12: Repo auf dem NAS (`/mnt/nas1data/itakka/exapan/sensorforge`), Builds in `~/build/sensorforge_builds`. Der OTA-Server ist ai1 im Büro-Netz **172.16.254.130** (fest eingestellt in `tools/sf_firmware_publish.py`, `SF_OTA_HOST`). Die Boards müssen diese Adresse erreichen; am Coordinator unter „Firmware im Cluster“ die neue Manifest-URL eintragen. Die Geräte-IPs unten sind noch die alten und müssen nach dem Netzwechsel neu erfasst werden.
