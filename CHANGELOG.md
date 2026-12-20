@@ -1,3 +1,14 @@
+## v88-beta196 — 2026-12-20 (ZEITSERVER EINSTELLBAR)
+
+**Ohne Hardwaretest gebaut.** Geprüft: Build aller drei Boards, Listenprüfung am PC (Namen/IPv4, Komma/Strichpunkt/Leerzeichen, max. 3, Fehlertexte).
+
+- Neuer Konfigurationsschlüssel `ntp_servers` (bis 3 Namen oder IPv4-Adressen, durch Komma getrennt). Standard wie bisher `pool.ntp.org,time.google.com`, alte Konfigurationen laufen unverändert weiter. Leer = keine Zeitabfrage über das Netz (Zeit dann nur aus Echtzeituhr oder Cluster).
+- Einstellbar auf der WLAN-Seite im Abschnitt „Systemzeit“ (Feld „Zeitserver“, Knopf „Standard“, Infotext für Firmen-/Inselnetze ohne Internet) und über die API (`/api/v1/config`, Gruppe network). Die allgemeine Konfigurationsseite behält den Wert beim Speichern.
+- Zeitabfrage beim Start (`wifiSyncTime`) und die ONVIF-Antwort `GetNTP` nutzen die eingestellten Server (IPv4-Adressen dort als `IPv4`, Namen als `DNS`).
+- **Zu testen auf Hardware:** eigener Zeitserver im LAN (z. B. Router-IP) → Zeit nach Neustart korrekt; Feld leer → kein NTP-Versuch, Uhrzeit aus RTC.
+
+**v88-beta195 — erste Version mit Produktions-Signierschlüssel** (siehe unten); beta196 ist damit das erste PROD-signierte Paket.
+
 ## v88-beta195 — 2026-12-20 (PRODUKTIONS-SIGNIERSCHLÜSSEL, KEIN STANDARD-PASSWORT)
 
 **Ohne Hardwaretest gebaut.** Geprüft: Build aller drei Boards; Signieren im Testordner (beta195 wird mit DEV signiert und nur von DEV geprüft, der PROD-Schlüssel im Header gehört zum neuen privaten Schlüssel).

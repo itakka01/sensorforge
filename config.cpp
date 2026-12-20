@@ -181,6 +181,7 @@ String cfg_camera_email = "";
 String cfg_camera_overlay_text = "";
 String cfg_camera_description = "";
 String cfg_timezone = "CET-1CEST,M3.5.0,M10.5.0/3";
+String cfg_ntp_servers = SENSORFORGE_DEFAULT_NTP_SERVERS;
 String cfg_wifi_on_system_start = "on";
 int cfg_wifi_timeout_sec = 0;
 int cfg_wifi_alive_schedule_enabled = 0;
@@ -746,6 +747,7 @@ struct ConfigValues {
     String cameraOverlayText;
     String cameraDescription;
     String timezone;
+    String ntpServers;
     String wifiSsids[SENSORFORGE_WIFI_PROFILE_COUNT];
     String wifiPasses[SENSORFORGE_WIFI_PROFILE_COUNT];
     float wifiTxPowerDbm;
@@ -884,6 +886,7 @@ struct ConfigSeen {
     bool cameraOverlayText;
     bool cameraDescription;
     bool timezone;
+    bool ntpServers;
     bool wifiSsids[SENSORFORGE_WIFI_PROFILE_COUNT];
     bool wifiPasses[SENSORFORGE_WIFI_PROFILE_COUNT];
     bool wifiTxPowerDbm;
@@ -1199,6 +1202,8 @@ static void setDefaultValues(
     values.timezone =
         "CET-1CEST,M3.5.0,M10.5.0/3";
 
+    values.ntpServers = SENSORFORGE_DEFAULT_NTP_SERVERS;
+
     for (size_t i = 0; i < SENSORFORGE_WIFI_PROFILE_COUNT; ++i) {
         values.wifiSsids[i] = "";
         values.wifiPasses[i] = "";
@@ -1399,6 +1404,7 @@ static bool serializeConfigValues(
     APPEND_CONFIG_VALUE("camera_overlay_text", values.cameraOverlayText);
     APPEND_CONFIG_VALUE("camera_description", values.cameraDescription);
     APPEND_CONFIG_VALUE("timezone", values.timezone);
+    APPEND_CONFIG_VALUE("ntp_servers", values.ntpServers);
     APPEND_CONFIG_VALUE("wifi_ssid", values.wifiSsids[0]);
     APPEND_CONFIG_VALUE("wifi_pass", values.wifiPasses[0]);
     for (size_t i = 1; i < SENSORFORGE_WIFI_PROFILE_COUNT; ++i) {
@@ -2185,6 +2191,7 @@ static bool validateValues(
 
     values.hostname.trim();
     values.timezone.trim();
+    values.ntpServers.trim();
     for (size_t i = 0; i < SENSORFORGE_WIFI_PROFILE_COUNT; ++i)
         values.wifiSsids[i].trim();
 
@@ -3484,6 +3491,12 @@ static bool validateValues(
             "timezone must be a non-empty POSIX TZ string (max 127 chars)";
 
         return false;
+    }
+
+    {
+        String ntpList[SENSORFORGE_NTP_SERVER_MAX];
+        if (configParseNtpServers(values.ntpServers, ntpList, &error) < 0)
+            return false;
     }
 
 
@@ -4876,6 +4889,9 @@ static bool parseConfigText(
             } else if (key == "camera_description") {
                 if (!markOnce(seen.cameraDescription, key, error)) return false;
                 values.cameraDescription = value;
+            } else if (key == "ntp_servers") {
+                if (!markOnce(seen.ntpServers, key, error)) return false;
+                values.ntpServers = value;
             } else if (
                 key == "timezone"
             ) {
@@ -5493,6 +5509,43 @@ static void applyValues(
 );
 
 
+int configParseNtpServers(const String &text, String out[SENSORFORGE_NTP_SERVER_MAX], String *error)
+{
+    int count = 0;
+    String current;
+    for (size_t i = 0; i <= text.length(); ++i) {
+        const char c = i < text.length() ? text[i] : ',';
+        if (c == ',' || c == ';' || c == ' ' || c == '\t') {
+            if (!current.length())
+                continue;
+            if (count >= SENSORFORGE_NTP_SERVER_MAX) {
+                if (error)
+                    *error = "ntp_servers: at most " + String(SENSORFORGE_NTP_SERVER_MAX) + " servers";
+                return -1;
+            }
+            const bool edgeOk = current[0] != '.' && current[0] != '-' &&
+                current[current.length() - 1] != '.' && current[current.length() - 1] != '-';
+            if (current.length() > 63 || !edgeOk) {
+                if (error)
+                    *error = "ntp_servers: invalid server name '" + current + "'";
+                return -1;
+            }
+            out[count++] = current;
+            current = "";
+            continue;
+        }
+        const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+            c == '.' || c == '-';
+        if (!ok) {
+            if (error)
+                *error = "ntp_servers: only names or IPv4 addresses separated by commas";
+            return -1;
+        }
+        current += c;
+    }
+    return count;
+}
+
 const char *configFactoryWebPassword()
 {
     return kFactoryWebPassword;
@@ -5879,6 +5932,9 @@ static void applyValues(
 
     cfg_timezone =
         values.timezone;
+
+    cfg_ntp_servers =
+        values.ntpServers;
 
     for (size_t i = 0; i < SENSORFORGE_WIFI_PROFILE_COUNT; ++i) {
         cfg_wifi_ssids[i] = values.wifiSsids[i];
@@ -9714,10 +9770,24 @@ ConfigSaveResult configSaveWifiSettings(
     const String &hotspotPassword,
     int hotspotHidden,
     bool writeToSd,
-    String &error
+    String &error,
+    const String *ntpServers
 )
 {
     error = "";
+
+    String normalizedNtp = ntpServers ? *ntpServers : cfg_ntp_servers;
+    normalizedNtp.trim();
+    {
+        String ntpList[SENSORFORGE_NTP_SERVER_MAX];
+        const int ntpCount = configParseNtpServers(normalizedNtp, ntpList, &error);
+        if (ntpCount < 0)
+            return CONFIG_SAVE_INTERNAL_FAILED;
+        // Store the canonical form: names separated by single commas.
+        normalizedNtp = "";
+        for (int n = 0; n < ntpCount; ++n)
+            normalizedNtp += (n ? "," : "") + ntpList[n];
+    }
 
     String normalizedHostname = hostname;
     normalizedHostname.trim();
@@ -9872,7 +9942,8 @@ ConfigSaveResult configSaveWifiSettings(
         !replaceOrAppendConfigKey(text, "hotspot_enabled", String(hotspotEnabled)) ||
         !replaceOrAppendConfigKey(text, "hotspot_fallback_enabled", String(hotspotFallbackEnabled)) ||
         !replaceOrAppendConfigKey(text, "hotspot_password", hotspotPassword) ||
-        !replaceOrAppendConfigKey(text, "hotspot_hidden", String(hotspotHidden))
+        !replaceOrAppendConfigKey(text, "hotspot_hidden", String(hotspotHidden)) ||
+        !replaceOrAppendConfigKey(text, "ntp_servers", normalizedNtp)
     ) {
         error = "could not patch WiFi setting keys";
         return CONFIG_SAVE_INTERNAL_FAILED;
@@ -9931,6 +10002,7 @@ ConfigSaveResult configSaveWifiSettings(
         cfg_hotspot_fallback_enabled = hotspotFallbackEnabled;
         cfg_hotspot_password = hotspotPassword;
         cfg_hotspot_hidden = hotspotHidden;
+        cfg_ntp_servers = normalizedNtp;
     }
 
     return result;

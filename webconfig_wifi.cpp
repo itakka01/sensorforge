@@ -192,6 +192,11 @@ String webconfigWifiSettingsHtml(const String &notice)
         "<div class='config-control'><input name='wifi_timeout_minutes' type='number' min='0' max='1440' step='1' value='" +
         String(wifiTimeoutMinutes) + "'></div>"
         "<div class='config-note'>Minuten; 0 = nicht automatisch ausschalten.</div>"
+        "<div class='config-label'>Zeitserver<button type='button' class='wifi-info-btn' aria-label='Information' data-title='Zeitserver' data-info='Von diesen Servern holt ExaPan Sensor die Uhrzeit (NTP). Bis zu drei Namen oder IPv4-Adressen, durch Komma getrennt; sie werden der Reihe nach versucht. In Firmen- oder Inselnetzen ohne Internet hier den eigenen Zeitserver eintragen, z. B. den Router. Leer = keine Zeitabfrage über das Netz (Uhrzeit nur aus der Echtzeituhr oder vom Cluster).'>i</button></div>"
+        "<div class='config-control'><input name='ntp_servers' maxlength='200' autocomplete='off' spellcheck='false' placeholder='" SENSORFORGE_DEFAULT_NTP_SERVERS "' value='" +
+        wifiUiHtmlEscape(cfg_ntp_servers) + "'>"
+        " <button type='button' class='button' onclick=\"var i=this.previousElementSibling;i.value='" SENSORFORGE_DEFAULT_NTP_SERVERS "';i.dispatchEvent(new Event('input',{bubbles:true}));\">Standard</button></div>"
+        "<div class='config-note'>Bis zu 3, durch Komma getrennt. Standard: " SENSORFORGE_DEFAULT_NTP_SERVERS ".</div>"
         "</div></section>";
 
     html +=
@@ -437,6 +442,10 @@ bool webconfigWifiSaveRequest(
     String wifiAliveSchedule = server.arg("wifi_alive_schedule");
     wifiAliveSchedule.trim();
 
+    // Older open browser tabs do not send the field: keep the current servers.
+    String ntpServers = server.hasArg("ntp_servers") ? server.arg("ntp_servers") : cfg_ntp_servers;
+    ntpServers.trim();
+
     String wifiSsids[SENSORFORGE_WIFI_PROFILE_COUNT];
     String wifiPasses[SENSORFORGE_WIFI_PROFILE_COUNT];
     size_t outputProfile = 0;
@@ -511,7 +520,8 @@ bool webconfigWifiSaveRequest(
         hotspotPassword,
         hotspotHidden,
         writeToSd,
-        error
+        error,
+        &ntpServers
     );
 
     return result == CONFIG_SAVE_BOTH || result == CONFIG_SAVE_INTERNAL_ONLY;

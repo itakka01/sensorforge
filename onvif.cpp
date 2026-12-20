@@ -891,12 +891,19 @@ static void handleDeviceService()
     }
 
     if (hasOperation(body, "GetNTP")) {
-        sendSoap(server,
-            "<tds:GetNTPResponse><tds:NTPInformation><tt:FromDHCP>false</tt:FromDHCP>"
-            "<tt:NTPManual><tt:Type>DNS</tt:Type><tt:DNSname>pool.ntp.org</tt:DNSname></tt:NTPManual>"
-            "<tt:NTPManual><tt:Type>DNS</tt:Type><tt:DNSname>time.google.com</tt:DNSname></tt:NTPManual>"
-            "</tds:NTPInformation></tds:GetNTPResponse>"
-        );
+        String ntpServers[SENSORFORGE_NTP_SERVER_MAX];
+        const int ntpCount = configParseNtpServers(cfg_ntp_servers, ntpServers);
+        String response =
+            "<tds:GetNTPResponse><tds:NTPInformation><tt:FromDHCP>false</tt:FromDHCP>";
+        for (int n = 0; n < ntpCount; ++n) {
+            IPAddress ip;
+            const bool isIp = ip.fromString(ntpServers[n]);
+            response += isIp
+                ? "<tt:NTPManual><tt:Type>IPv4</tt:Type><tt:IPv4Address>" + ntpServers[n] + "</tt:IPv4Address></tt:NTPManual>"
+                : "<tt:NTPManual><tt:Type>DNS</tt:Type><tt:DNSname>" + ntpServers[n] + "</tt:DNSname></tt:NTPManual>";
+        }
+        response += "</tds:NTPInformation></tds:GetNTPResponse>";
+        sendSoap(server, response);
         return;
     }
 

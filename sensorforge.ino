@@ -2714,11 +2714,25 @@ void wifiSyncTime() {
             cfg_timezone
         );
 
-        configTzTime(
-            cfg_timezone.c_str(),
-            "pool.ntp.org",
-            "time.google.com"
-        );
+        // Time servers from the configuration (ntp_servers). The strings
+        // must outlive the call: SNTP keeps the pointers, hence static.
+        static String ntpServers[SENSORFORGE_NTP_SERVER_MAX];
+        for (size_t n = 0; n < SENSORFORGE_NTP_SERVER_MAX; ++n)
+            ntpServers[n] = "";
+        const int ntpCount = configParseNtpServers(cfg_ntp_servers, ntpServers);
+        if (ntpCount <= 0) {
+            Serial.println("Time servers: none configured, network time skipped");
+            setenv("TZ", cfg_timezone.c_str(), 1);
+            tzset();
+        } else {
+            Serial.println("Time servers: " + cfg_ntp_servers);
+            configTzTime(
+                cfg_timezone.c_str(),
+                ntpServers[0].c_str(),
+                ntpCount > 1 ? ntpServers[1].c_str() : nullptr,
+                ntpCount > 2 ? ntpServers[2].c_str() : nullptr
+            );
+        }
 
         // maximal ca. 4 Sekunden auf gültige Zeit warten
         unsigned long timeStart = millis();

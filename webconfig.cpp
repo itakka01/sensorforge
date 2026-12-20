@@ -6040,6 +6040,11 @@ static void handleSave()
     text += String(hotspotHidden);
     text += '\n';
 
+    // Owned by the WiFi page (Systemzeit); a general save preserves it.
+    text += "ntp_servers=";
+    text += cfg_ntp_servers;
+    text += '\n';
+
     text += "web_recording_auto_pause=";
     text += String(webRecordingAutoPause);
     text += '\n';

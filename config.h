@@ -144,6 +144,13 @@ extern String cfg_camera_email;
 extern String cfg_camera_overlay_text;
 extern String cfg_camera_description;
 
+// Time servers (NTP), up to SENSORFORGE_NTP_SERVER_MAX names or IPv4
+// addresses separated by commas. Empty = no time query over the network.
+#define SENSORFORGE_NTP_SERVER_MAX 3
+#define SENSORFORGE_DEFAULT_NTP_SERVERS "pool.ntp.org,time.google.com"
+extern String cfg_ntp_servers;
+// Split/validate a server list; returns the number of servers or -1.
+int configParseNtpServers(const String &text, String out[SENSORFORGE_NTP_SERVER_MAX], String *error = nullptr);
 extern String cfg_timezone;             // POSIX TZ string, e.g. CET-1CEST,M3.5.0,M10.5.0/3
 extern String cfg_wifi_on_system_start; // "off", "on", "on_missing_time"
 extern int cfg_wifi_timeout_sec;       // 0 = auto-off disabled; firmware default is 0
@@ -546,7 +553,8 @@ ConfigSaveResult configSaveWifiSettings(
     const String &hotspotPassword,
     int hotspotHidden,
     bool writeToSd,
-    String &error
+    String &error,
+    const String *ntpServers = nullptr  // nullptr = keep current time servers
 );
 
 // Persist image-motion tuning/ROI while preserving the complete active config

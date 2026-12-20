@@ -2614,6 +2614,7 @@ static const ApiConfigFieldDef API_CONFIG_FIELDS[] = {
     {"hotspot_password", "network", true, true},
     {"hotspot_hidden", "network", false, true},
     {"timezone", "network", false, true},
+    {"ntp_servers", "network", false, true},
 
     {"camera_display_name", "metadata", false, true},
     {"camera_location", "metadata", false, true},
