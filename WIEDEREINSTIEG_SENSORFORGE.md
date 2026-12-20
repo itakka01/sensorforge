@@ -10,6 +10,7 @@ Beschlossen mit Lena (Chat licensecare): SensorForge nutzt das gemeinsame Lizenz
 2. **Jedes Gerät auf ≥ beta192 aktualisieren.** Ein gespeicherter alter SF1/SF2-Code, Testphase und Demo-Zähler bleiben dabei erhalten. Geräte vor beta158 kennen das Paketformat 2 nicht → per USB flashen (`tools/flash_board.sh <board>`, nie `erase_flash`).
 3. **Hardware-ID ablesen** (Lizenzseite oder Bootlog `License: … hardware_id=SF-…`), in die Liste unten eintragen und an Lena geben (nur die IDs).
 4. **Nutzer signiert offline** den IL1-Code je Gerät (`licensecare license --product sensorforge --hardware-id SF-…`), Code auf der Lizenzseite einspielen (ohne Neustart), Anzeige „Signature: IL1“ prüfen.
+   **Schneller für das ganze Cluster (ab beta194):** am Coordinator „Lizenzen im Cluster“ → „Hardware-IDs herunterladen“ (`ids.txt`); offline signieren: `licensecare license --key …/full.pem --key-id 1 --product exapan-sensor --hwid-file ids.txt --customer "Firma" --bundle sammel.txt`; `sammel.txt` auf derselben Seite einspielen (Zeilen `IL1:…  # SF-…`, jeder Code geht an sein Gerät).
 5. **Erst wenn alle Geräte IL1 haben – und vor dem ersten Verkauf:** Altpfad SF1/SF2 samt DEV-Schlüsselbund (`license_keyring.h`, `license_public_key.h`, SF-Zweig in `license.cpp`) entfernen.
 
 **Kommt später (auch nach Monaten) ein Gerät mit alter Firmware:** Schritte 2–4 genauso. Ist der Altpfad dann schon entfernt, sperrt das nichts: Das Gerät fällt auf die lokale Testphase/Demo zurück (fail-open), bis sein IL1-Code eingespielt ist.
