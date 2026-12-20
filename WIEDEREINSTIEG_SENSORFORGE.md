@@ -57,6 +57,7 @@ Hinweis ai1: Builds und große Kopien mit `nice -n 19 ionice -c3` und höchstens
 - Coordinator nach Neustart rund 5 min träge (Statusabfrage 6–10 s), Ursache nicht belegt.
 - RTC-Batterie devxiao1: LIR2032 lädt an 3,3 V nicht → CR2032, Stromlos-Test offen.
 - Neuer Signierschlüssel vor öffentlichem Einsatz.
+- **Lizenz IL1 (beta192):** Sobald die Boards erreichbar sind, die 10 Hardware-IDs (`SF-…`, Lizenzseite bzw. Bootlog „License: … hardware_id=…“) sammeln und an Lena (Chat licensecare) geben – nur die IDs, keine Codes. Der Nutzer signiert die IL1-Codes offline (`licensecare license --product sensorforge --hardware-id SF-…`). Danach, **vor dem ersten Verkauf**: Altpfad SF1/SF2 samt DEV-Schlüsselbund (`license_keyring.h`, `license_public_key.h`) aus der Firmware entfernen.
 
 ---
 
