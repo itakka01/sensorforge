@@ -58,7 +58,9 @@ uint8_t licenseIssuerKeyId();
 String licenseIssuedDateText();
 String licenseExpiryDateText();
 
-// Validate an SF1/SF2 activation code and atomically store it in internal LittleFS.
+// Validate an IL1 activation code (LICENSE or EVAL for this board) and atomically
+// store it in internal LittleFS. Already stored SF1/SF2 codes stay valid on reload;
+// new SF1/SF2 installs are refused unless SENSORFORGE_LICENSE_LEGACY_INSTALL=1.
 // Only a code that is cryptographically valid for this board is accepted.
 // No reboot is required.
 bool licenseInstallCode(

@@ -89,6 +89,7 @@ Physical (SD/LittleFS)
 
 #### Security & Licensing
 - `license.cpp/h` - ECDSA P-256 Board-Bound Activation (TRIAL/DEMO/FULL)
+- `license_il1.cpp/h` + `il1.c/h` - Lizenzformat IL1 (itakka LicenseCare, unveränderte Kopie aus `itakka_licensecare/client_c`); gespeicherte SF1/SF2-Codes gelten weiter (beta192)
 - `firmware_security.cpp/h` - ECDSA-P256 .sfw-Prüfung (Format 2: Board + Release signiert, Downgrade-Schutz)
 - `recording_crypto.cpp/h` - SFENC1-Container (AES-256-GCM)
 

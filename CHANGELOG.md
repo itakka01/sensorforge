@@ -1,3 +1,17 @@
+## v88-beta192 — 2026-12-20 (LIZENZCODES IL1 VON ITAKKA LICENSECARE)
+
+**Ohne Hardwaretest gebaut** (Boards nach dem Umzug noch nicht erreichbar). Geprüft: Build aller drei Boards, Host-Tests (die 23 Testfälle von LicenseCare mit der eingebauten Bibliothek; DER-Umwandlung von Schlüssel und Signatur gegen OpenSSL, 20.000 Signaturen ohne Abweichung).
+
+- Neues gemeinsames Lizenzformat **IL1** (Chat „Lena – licensecare“, `/mnt/nas1data/itakka/itakka_licensecare/SCHNITTSTELLE.md` v1.1). `il1.c`, `il1.h`, `il1_keyring_production.h`, `il1_keyring_staging.h` sind **unveränderte Kopien** aus `itakka_licensecare/client_c` (Stand 20.12.2026, sha256 il1.c b6f0151c…, il1.h fe929606…); bei einer neuen Fassung dort einfach neu kopieren.
+- `license_il1.cpp/.h`: Anbindung für das Gerät. SHA-256 über PSA, ECDSA P-256 über `mbedtls_pk` (Schlüssel X‖Y und Signatur r‖s werden in DER umgewandelt, `license_il1_der.h`; derselbe Prüfweg wie bei SF2). Eingaben: Installations-ID 0, Hardware-ID unverändert (`SF-…`), keine Notabschaltung (KILL), Zeit = max(Systemzeit, letzte vertrauenswürdige Zeit aus `license_usage`) – Zurückstellen der Uhr verlängert eine befristete IL1-Lizenz nicht mehr.
+- Angenommen werden **LICENSE** (FULL/SERVICE, an die Hardware-ID gebunden, unbefristet offline; bei ungestellter Uhr angenommen) und **EVAL** an die Hardware-ID (Testverlängerung → TRIAL ohne Zählergrenzen, wie bisher die EVALUATION-Lizenz). LEASE und KILL sind PC-Sache und werden abgelehnt.
+- Schlüsselbund: Produktionsschlüssel (IDs 1/2/30/31). Testbuilds mit `SENSORFORGE_IL1_STAGING_KEYS=1` nehmen die Staging-Schlüssel (201/202/230/231) – nie ausliefern.
+- **Bestehende Geräte:** Ein schon gespeicherter SF1/SF2-Code (`/license.dat`) gilt nach dem Update unverändert weiter; Testphase, Demo-Zähler (NVS `sfltrial`/`sflusage`) und Hardware-ID bleiben, nichts wird zurückgesetzt. **Neu einspielen** lassen sich nur noch IL1-Codes (`SENSORFORGE_LICENSE_LEGACY_INSTALL=1` erlaubt SF1/SF2 wieder).
+- Sperr-Bits `locks` der IL1-Lizenz werden nur angezeigt (Funktionsliste), nichts wird gesperrt (Grundhaltung „offen“). Demo-Grenzen und Testphase ohne Code unverändert.
+- Lizenzseite: Platzhalter `IL1:...`, Hilfetext neu; Anzeige „Signature: IL1 · issuer key n“.
+
+Zu testen auf Hardware: Gerät mit altem SF2-Code auf beta192 aktualisieren (Lizenz bleibt FULL), Staging-Build mit IL1-LICENSE und IL1-EVAL von Lena (Hardware-ID angeben), falscher Hardware-ID (WRONG_DEVICE) und SF2-Neueingabe (abgelehnt).
+
 ## v88-beta191 — 2026-10-29 (SYNCHRONE VIDEOCLIPS IM CLUSTER)
 
 **Ohne Hardwaretest gebaut** (keine Boards angeschlossen). Geprüft: Build aller drei Boards, Host-Tests (Auftragsformat 52/52, AVI-Aufbau mit ffprobe/ffmpeg), JavaScript-Syntax.

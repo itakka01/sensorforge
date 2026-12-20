@@ -18580,7 +18580,7 @@ static void handleLicensePage()
         "<textarea id='licenseActivationCode' name='activation_code' rows='5' "
         "maxlength='512' required autocomplete='off' autocapitalize='off' "
         "spellcheck='false' style='width:100%;font-family:monospace;resize:vertical' "
-        "placeholder='SF2:...'></textarea>"
+        "placeholder='IL1:...'></textarea>"
         "<div style='margin-top:10px'><button class='primary' type='submit'>" +
         htmlText(UI_LICENSE_ACTIVATE_BUTTON) +
         "</button></div></form>";

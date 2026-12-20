@@ -16,6 +16,8 @@ Seit 2026-12: Repo auf dem NAS (`/mnt/nas1data/itakka/exapan/sensorforge`), Buil
 
 Alle 10 Geräte laufen mit v88-beta190. v88-beta191 (synchrone Videoclips) ist gebaut und im Manifest, aber noch auf keinem Gerät und ohne Hardwaretest.
 
+**v88-beta192 (2026-12-20): Lizenzcodes IL1** (gemeinsames Format von itakka LicenseCare, Chat „Lena – licensecare“). Gebaut, **nicht im Manifest**, ohne Hardwaretest. Schon gespeicherte SF1/SF2-Codes, Testphase und Demo-Zähler bleiben beim Update erhalten; neu eingespielt werden nur IL1-Codes. Testcodes (Staging) stellt Lena gegen die Hardware-ID aus; dafür mit `SENSORFORGE_IL1_STAGING_KEYS=1` bauen und diesen Build nie ausrollen. Details: CHANGELOG.
+
 ## Arbeitsweise
 
 - Bauen: `tools/flash_board.sh --compileall` (alle Boards) oder `tools/flash_board.sh <board> [--ota-only]`; legt das signierte WLAN-Paket an und aktualisiert das Manifest `http://172.16.254.130/sensorforge-ota/manifest.json` (lokaler Apache).

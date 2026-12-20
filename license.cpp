@@ -1,6 +1,8 @@
 #include "license.h"
 #include "license_public_key.h"
 #include "license_keyring.h"
+#include "license_il1.h"
+#include "license_usage.h"
 #include "config.h"
 
 #include <FS.h>
@@ -23,6 +25,14 @@ static const size_t LICENSE_PAYLOAD_BYTES = 52U;
 static const uint8_t LICENSE_FORMAT_VERSION_SF1 = 1U;
 static const uint8_t LICENSE_FORMAT_VERSION_SF2 = 2U;
 static const uint8_t LICENSE_PRODUCT_SENSORFORGE = 1U;
+static const uint8_t LICENSE_CODE_FORMAT_IL1 = 3U;
+
+// Legacy SF1/SF2 codes (DEV keyring) stay valid when they are already stored
+// on a device, so existing units keep their license across the IL1 update.
+// New activations accept IL1 only unless this is set to 1.
+#ifndef SENSORFORGE_LICENSE_LEGACY_INSTALL
+#define SENSORFORGE_LICENSE_LEGACY_INSTALL 0
+#endif
 
 struct LicenseData {
     uint8_t codeFormat;
@@ -599,11 +609,127 @@ static bool verifyLicenseTrust(
     return true;
 }
 
+// Effective time for IL1: max(system time, last trusted time). The stored
+// trusted anchor only moves forward, so setting the clock back gains nothing.
+static uint32_t il1EffectiveNow()
+{
+    const time_t now = time(nullptr);
+    const uint32_t systemNow =
+        now > 0 && (uint64_t)now <= UINT32_MAX ? (uint32_t)now : 0U;
+
+    const int64_t lastTrusted =
+        licenseUsageSnapshot().lastTrustedEpoch;
+    const uint32_t trustedNow =
+        lastTrusted > 0 && (uint64_t)lastTrusted <= UINT32_MAX
+        ? (uint32_t)lastTrusted
+        : 0U;
+
+    return il1_effective_now(systemNow, trustedNow);
+}
+
+static LicenseStatus il1StatusToLicenseStatus(il1_status_t status)
+{
+    switch (status) {
+        case IL1_VALID:
+        case IL1_TIME_UNAVAILABLE:     // accepted (fail-open)
+            return LICENSE_STATUS_VALID;
+        case IL1_MISSING:
+            return LICENSE_STATUS_MISSING;
+        case IL1_INVALID_SIGNATURE:
+        case IL1_KEY_NOT_ALLOWED:
+            return LICENSE_STATUS_INVALID_SIGNATURE;
+        case IL1_WRONG_DEVICE:
+            return LICENSE_STATUS_WRONG_DEVICE;
+        case IL1_WRONG_PRODUCT:
+            return LICENSE_STATUS_WRONG_PRODUCT;
+        case IL1_UNSUPPORTED_VERSION:
+            return LICENSE_STATUS_UNSUPPORTED_VERSION;
+        case IL1_EXPIRED:
+            return LICENSE_STATUS_EXPIRED;
+        case IL1_STORAGE_ERROR:
+            return LICENSE_STATUS_STORAGE_ERROR;
+        case IL1_INVALID_FORMAT:
+        case IL1_NEEDS_RENEWAL:
+        case IL1_REVOKED:
+        default:
+            return LICENSE_STATUS_INVALID_FORMAT;
+    }
+}
+
+static bool evaluateIl1Code(
+    const String &code,
+    LicenseData &data,
+    LicenseStatus &status,
+    String &error
+)
+{
+    il1_token_t token;
+    il1_result_t result;
+    il1_status_t checkStatus = IL1_INVALID_FORMAT;
+
+    const bool granted =
+        licenseIl1EvaluateDevice(
+            code.c_str(),
+            deviceHardwareId,
+            il1EffectiveNow(),
+            &token,
+            &result,
+            &checkStatus
+        );
+
+    if (!granted) {
+        status =
+            il1StatusToLicenseStatus(result.status);
+        if (status == LICENSE_STATUS_VALID || status == LICENSE_STATUS_MISSING)
+            status = LICENSE_STATUS_INVALID_FORMAT;
+
+        if (checkStatus == IL1_VALID)
+            error = String("IL1 code not usable on this device: ") + il1_status_name(result.status);
+        else if (token.type == IL1_T_LEASE || token.type == IL1_T_KILL)
+            error = "IL1 code type is not used by SensorForge devices";
+        else
+            error = String("IL1 code rejected: ") + il1_status_name(checkStatus);
+        return false;
+    }
+
+    data.codeFormat = LICENSE_CODE_FORMAT_IL1;
+    data.formatVersion = token.version;
+    data.productId = (uint8_t)token.product_id;
+    data.issuerKeyId = token.key_id;
+    data.edition =
+        result.mode == IL1_MODE_SERVICE ? LICENSE_EDITION_SERVICE
+        : result.mode == IL1_MODE_TRIAL ? LICENSE_EDITION_EVALUATION
+        : LICENSE_EDITION_FULL;
+
+    // IL1 carries lock bits (0 = everything open); the legacy display shows
+    // enabled features, so invert over the known feature set.
+    const uint32_t knownFeatures =
+        LICENSE_FEATURE_RECORDING |
+        LICENSE_FEATURE_RADAR |
+        LICENSE_FEATURE_SYNC_API |
+        LICENSE_FEATURE_ADVANCED_ANALYTICS;
+    data.featureFlags = knownFeatures & ~result.locks;
+
+    data.issuedDays = token.issued / 86400UL;
+    data.expiresDays =
+        token.expires == 0U
+        ? 0U
+        : (token.expires / 86400UL == 0U ? 1U : token.expires / 86400UL);
+
+    memcpy(data.hardwareId, token.binding, sizeof(data.hardwareId));
+    memcpy(data.licenseId, token.license_uuid, sizeof(data.licenseId));
+
+    status = LICENSE_STATUS_VALID;
+    error = "";
+    return true;
+}
+
 static bool evaluateActivationCode(
     const String &activationCode,
     LicenseData &data,
     LicenseStatus &status,
-    String &error
+    String &error,
+    bool allowLegacy
 )
 {
     memset(
@@ -635,6 +761,23 @@ static bool evaluateActivationCode(
             LICENSE_STATUS_INVALID_FORMAT;
         error =
             "activation code is empty or too long";
+        return false;
+    }
+
+    if (code.startsWith("IL1:")) {
+        return evaluateIl1Code(
+            code,
+            data,
+            status,
+            error
+        );
+    }
+
+    if (!allowLegacy) {
+        status =
+            LICENSE_STATUS_UNSUPPORTED_VERSION;
+        error =
+            "only IL1 activation codes can be installed; SF1/SF2 codes remain valid only when already stored";
         return false;
     }
 
@@ -1109,7 +1252,8 @@ bool licenseReload()
             text,
             candidate,
             status,
-            validationError
+            validationError,
+            true    // a stored SF1/SF2 code keeps working (existing devices)
         );
 
     currentLicense = candidate;
@@ -1232,6 +1376,8 @@ String licenseCodeFormatName()
     if (!licenseIsValid())
         return String();
 
+    if (currentLicense.codeFormat == LICENSE_CODE_FORMAT_IL1)
+        return "IL1";
     if (currentLicense.codeFormat == 2U)
         return "SF2";
     if (currentLicense.codeFormat == 1U)
@@ -1290,7 +1436,8 @@ bool licenseInstallCode(
             code,
             candidate,
             status,
-            error
+            error,
+            SENSORFORGE_LICENSE_LEGACY_INSTALL != 0
         )) {
         if (resultStatus)
             *resultStatus = status;

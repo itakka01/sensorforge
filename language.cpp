@@ -198,7 +198,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"Lizenzierte Funktionen", "Licensed features"}, // UI_LICENSE_FEATURES
     {"Keine", "None"}, // UI_LICENSE_NONE
     {"Lizenz aktivieren", "Activate license"}, // UI_LICENSE_ACTIVATION_TITLE
-    {"Kopiere die Hardware-ID in den SensorForge-Lizenzgenerator und füge den erzeugten SF1-Aktivierungscode hier ein. Signatur und Boardbindung werden vor dem Speichern geprüft.", "Copy the hardware ID into the SensorForge license generator and paste the generated SF1 activation code here. The signature and board binding are verified before it is stored."}, // UI_LICENSE_ACTIVATION_HELP
+    {"Gib die Hardware-ID beim Lizenzkauf an und füge den erhaltenen Aktivierungscode (IL1:…) hier ein. Signatur und Boardbindung werden vor dem Speichern geprüft.", "Provide the hardware ID when you buy a license and paste the activation code you receive (IL1:…) here. The signature and board binding are verified before it is stored."}, // UI_LICENSE_ACTIVATION_HELP
     {"Aktivierungscode", "Activation code"}, // UI_LICENSE_ACTIVATION_CODE
     {"Lizenz aktivieren", "Activate license"}, // UI_LICENSE_ACTIVATE_BUTTON
     {"Hardware-ID kopieren", "Copy hardware ID"}, // UI_LICENSE_HARDWARE_COPY
