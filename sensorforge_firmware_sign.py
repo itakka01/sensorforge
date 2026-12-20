@@ -84,6 +84,12 @@ def write_public_key_header(public_key, header_path: Path) -> None:
     parent = header_path.parent
     if not parent.exists():
         raise ValueError(f"header directory does not exist: {parent}")
+    if header_path.exists() and "SENSORFORGE_FIRMWARE_KEYS" in header_path.read_text(encoding="utf-8"):
+        raise ValueError(
+            f"{header_path} is a key ring (PROD + transition keys since v88-beta195) and is not "
+            "rewritten automatically. Use keygen --no-header and add the new public key to the "
+            "ring by hand (see the comment in the header)."
+        )
 
     public_pem = public_key.public_bytes(
         serialization.Encoding.PEM,

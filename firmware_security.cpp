@@ -26,24 +26,22 @@ static bool firmwareSecurityVerifySignature(
         return false;
     }
 
-    mbedtls_pk_context publicKey;
-    mbedtls_pk_init(&publicKey);
-
-    int parseResult =
-        mbedtls_pk_parse_public_key(
+    // Any key of the keyring (firmware_public_key.h) may have signed it.
+    bool keyLoaded = false;
+    for (const SensorForgeFirmwareKey &key : SENSORFORGE_FIRMWARE_KEYS) {
+        mbedtls_pk_context publicKey;
+        mbedtls_pk_init(&publicKey);
+        const int parseResult = mbedtls_pk_parse_public_key(
             &publicKey,
-            (const unsigned char *)SENSORFORGE_FIRMWARE_PUBLIC_KEY_PEM,
-            strlen(SENSORFORGE_FIRMWARE_PUBLIC_KEY_PEM) + 1
+            reinterpret_cast<const unsigned char *>(key.pem),
+            strlen(key.pem) + 1
         );
-
-    if (parseResult != 0) {
-        mbedtls_pk_free(&publicKey);
-        error = "firmware public key could not be loaded";
-        return false;
-    }
-
-    int verifyResult =
-        mbedtls_pk_verify(
+        if (parseResult != 0) {
+            mbedtls_pk_free(&publicKey);
+            continue;
+        }
+        keyLoaded = true;
+        const int verifyResult = mbedtls_pk_verify(
             &publicKey,
             MBEDTLS_MD_SHA256,
             digest,
@@ -51,15 +49,17 @@ static bool firmwareSecurityVerifySignature(
             signature,
             signatureLength
         );
-
-    mbedtls_pk_free(&publicKey);
-
-    if (verifyResult != 0) {
-        error = "firmware signature is invalid";
-        return false;
+        mbedtls_pk_free(&publicKey);
+        if (verifyResult == 0) {
+            Serial.printf("[FIRMWARE] signature ok (key %s)\n", key.name);
+            return true;
+        }
     }
 
-    return true;
+    error = keyLoaded
+        ? "firmware signature is invalid"
+        : "firmware public key could not be loaded";
+    return false;
 }
 
 } // namespace

@@ -514,7 +514,7 @@ python3 tools/sf_firmware_publish.py                            # sammelt Builds
 - Upload im Browser (System → Firmware), SD `/firmware/*.sfw` (Prüfsumme auch beim Flashen), Manifest-Auto-Update, **Cluster-Update** (Coordinator-Seite `/cluster_firmware`, signierter Auftrag `SFJU1`, ein Node nach dem anderen; Manifest/Pakete per https:// oder http:// nur zu privater IPv4).
 - Rückfall: `verifyRollbackLater()` = true; ein neues Image wird erst nach 60 s (oder vor absichtlichem Tiefschlaf) bestätigt, ein Neustart vorher startet die alte Firmware.
 
-**Schlüssel:** `sensorforge_firmware_private_DEV.pem` liegt im Repo (Entwicklung). Vor echtem Einsatz neuen Schlüssel erzeugen (`keygen`) und außerhalb des Repos halten.
+**Schlüssel (seit beta195):** Produktionsschlüssel `~/.config/sensorforge/keys/sensorforge_firmware_private_PROD.pem` (außerhalb des Repos). `firmware_public_key.h` = Schlüsselbund PROD + übergangsweise DEV (`SENSORFORGE_FIRMWARE_TRUST_DEV_KEY`, vor dem Verkauf auf 0). `sf_firmware_publish.py` signiert bis v88-beta195 mit DEV, danach mit PROD.
 
 **⚠️ Nicht implementiert:**
 - Secure Boot

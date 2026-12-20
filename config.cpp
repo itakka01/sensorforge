@@ -212,7 +212,8 @@ int cfg_web_auth_enabled = 0;
 int cfg_web_recording_auto_pause = 1;
 String cfg_web_language = "de";
 String cfg_web_username = "admin";
-String cfg_web_password = "sensorforgeweb1234";
+static const char kFactoryWebPassword[] = "sensorforgeweb1234";
+String cfg_web_password = kFactoryWebPassword;
 String cfg_stream_usernames[SENSORFORGE_STREAM_USER_COUNT];
 String cfg_stream_passwords[SENSORFORGE_STREAM_USER_COUNT];
 int cfg_stream_allow_annotation_edit = 0;
@@ -1251,7 +1252,7 @@ static void setDefaultValues(
         "admin";
 
     values.webPassword =
-        "sensorforgeweb1234";
+        kFactoryWebPassword;
 
     for (size_t i = 0; i < SENSORFORGE_STREAM_USER_COUNT; ++i) {
         values.streamUsernames[i] = "";
@@ -5492,6 +5493,40 @@ static void applyValues(
 );
 
 
+const char *configFactoryWebPassword()
+{
+    return kFactoryWebPassword;
+}
+
+bool configUsingFactoryWebPassword()
+{
+    return cfg_web_password == kFactoryWebPassword;
+}
+
+static const char kFactoryPasswordRefused[] =
+    "Zugriffsschutz: bitte ein eigenes Administrator-Passwort festlegen (8-63 Zeichen). "
+    "Das Standard-Passwort ist allgemein bekannt und schützt nicht. / Access protection: "
+    "please set your own administrator password (8-63 characters).";
+
+// Saving may not switch on access protection with the public factory
+// password. A device that already runs that way (older firmware) may still
+// save other settings; it shows a warning instead.
+static bool factoryPasswordAllowedOnSave(const String &text, String &error)
+{
+    ConfigValues *values = new (std::nothrow) ConfigValues;
+    if (!values)
+        return true;
+    String parseError;
+    const bool parsed = parseConfigText(text, *values, parseError);
+    const bool refused = parsed && values->webAuthEnabled == 1 &&
+        values->webPassword == kFactoryWebPassword &&
+        !(cfg_web_auth_enabled == 1 && configUsingFactoryWebPassword());
+    delete values;
+    if (refused)
+        error = kFactoryPasswordRefused;
+    return !refused;
+}
+
 bool configValidateText(
     const String &text,
     String &error
@@ -7774,6 +7809,9 @@ ConfigSaveResult configSaveText(
             CONFIG_SAVE_INTERNAL_FAILED;
     }
 
+    if (!factoryPasswordAllowedOnSave(text, error))
+        return CONFIG_SAVE_INTERNAL_FAILED;
+
 
     String protectedText;
     String protectionError;
@@ -9217,6 +9255,10 @@ ConfigSaveResult configSaveAccessSettings(
     }
     if (adminPassword.length() < 8 || adminPassword.length() > 63) {
         error = "web_password length must be 8..63";
+        return CONFIG_SAVE_INTERNAL_FAILED;
+    }
+    if (authEnabled == 1 && adminPassword == kFactoryWebPassword) {
+        error = kFactoryPasswordRefused;
         return CONFIG_SAVE_INTERNAL_FAILED;
     }
 

@@ -312,6 +312,13 @@ bool configRecordingPerformanceAllowed(
 );
 
 
+// Factory administrator password. It is public (same on every device), so it
+// never counts as a password: access protection can only be switched on with
+// an own password (checked when saving). Devices that already run protected
+// with it keep working and show a warning until it is changed.
+const char *configFactoryWebPassword();
+bool configUsingFactoryWebPassword();
+
 // Validate a complete config.txt without changing the active
 // runtime configuration.
 bool configValidateText(

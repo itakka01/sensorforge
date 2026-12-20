@@ -1657,6 +1657,22 @@ static String htmlHeader()
                 ". Details im Systemstatus.</div>";
     }
 
+    // Protected with the public factory password (older firmware allowed it).
+    if (!streamingAccess && cfg_web_auth_enabled && configUsingFactoryWebPassword()) {
+        html += "<div role='alert' style='margin:8px 12px;padding:9px 12px;"
+                "border:1px solid #b42318;background:#fde7e5;color:#7a1a12;"
+                "border-radius:6px'><strong>" +
+                String(supportText("Standard-Passwort aktiv:", "Factory password in use:")) +
+                "</strong> " +
+                String(supportText("Das Gerät ist nur mit dem allgemein bekannten Standard-Passwort geschützt. "
+                                   "Bitte jetzt ein eigenes festlegen: ",
+                                   "The device is only protected by the publicly known factory password. "
+                                   "Please set your own now: ")) +
+                "<a href='/access_settings'>" +
+                String(supportText("Benutzer &amp; Zugriff", "Users &amp; access")) +
+                "</a></div>";
+    }
+
     // Central browser-session keepalive. Every normal SensorForge page uses
     // this common header/menu, so an open web UI keeps WiFi alive even if the
     // page itself is otherwise idle. API traffic never calls htmlHeader().
@@ -6602,8 +6618,17 @@ static void handleAccessSettingsPage()
             "<p class='muted'>Der Administrator hat vollständigen Zugriff auf Konfiguration, Wartung, Aufnahmen und Streaming.</p>"
             "<div class='access-grid'>"
             "<div><strong>Benutzername</strong></div><div><input name='admin_username' maxlength='32' autocomplete='username' value='" + htmlEscape(cfg_web_username) + "'></div>"
-            "<div><strong>Neues Passwort</strong></div><div><input type='password' name='admin_password' minlength='8' maxlength='63' autocomplete='new-password' placeholder='Leer lassen = bestehendes Passwort behalten'></div>"
-            "</div></section>";
+            "<div><strong>Neues Passwort</strong></div><div><input type='password' id='adminPassword' name='admin_password' minlength='8' maxlength='63' autocomplete='new-password' placeholder='" +
+            String(configUsingFactoryWebPassword()
+                ? "Eigenes Passwort festlegen (8–63 Zeichen)"
+                : "Leer lassen = bestehendes Passwort behalten") +
+            "' data-factory='" + String(configUsingFactoryWebPassword() ? "1" : "0") + "'></div>"
+            "</div>" +
+            String(configUsingFactoryWebPassword()
+                ? "<p class='muted'>Noch kein eigenes Passwort festgelegt. Zum Einschalten des Zugriffsschutzes ist ein "
+                  "eigenes Passwort nötig – das Standard-Passwort ist allgemein bekannt.</p>"
+                : "") +
+            "</section>";
 
     html += "<section class='settings-section'><h3>Streaming-Benutzer</h3>"
             "<p class='muted'>Streaming-Benutzer dürfen Live-Streams, Snapshots sowie vorhandene Aufnahmen ansehen und herunterladen. "
@@ -6652,6 +6677,9 @@ static void handleAccessSettingsPage()
         "function syncRows(){document.querySelectorAll('[data-access-row]').forEach(function(r){var n=r.querySelector('.access-name'),x=r.querySelector('.access-remove');if(x)x.style.visibility=(n&&n.value.trim())?'visible':'hidden';});}"
         "f.addEventListener('input',function(){dirty();syncRows();});f.addEventListener('change',dirty);"
         "document.querySelectorAll('[data-clear-row]').forEach(function(x){x.addEventListener('click',function(){var r=x.closest('[data-access-row]');if(!r)return;var n=r.querySelector('.access-name'),p=r.querySelector('.access-pass');if(n)n.value='';if(p)p.value='';syncRows();dirty();});});"
+        "var ap=document.getElementById('adminPassword'),au=f.querySelector('[name=web_auth_enabled]');"
+        "function needPw(){if(ap&&au)ap.required=ap.dataset.factory==='1'&&au.value==='1';}"
+        "if(au)au.addEventListener('change',needPw);needPw();"
         "f.addEventListener('submit',function(){btn.disabled=true;s.textContent='Speichert …';});syncRows();"
         "})();</script>";
 

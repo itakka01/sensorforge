@@ -81,6 +81,14 @@ import sensorforge_firmware_sign as signer  # noqa: E402
 BUILD_ROOT = Path(os.environ.get("SF_BUILD_ROOT") or Path.home() / "build" / "sensorforge_builds")
 DEFAULT_OUT = BUILD_ROOT / "ota"
 DEFAULT_KEY = REPO / "sensorforge_firmware_private_DEV.pem"
+# Production key (since 2026-12-20), outside the repository; offline copy on USB.
+PROD_KEY = Path(os.environ.get("SF_FIRMWARE_PROD_KEY")
+                or Path.home() / ".config" / "sensorforge" / "keys" / "sensorforge_firmware_private_PROD.pem")
+# Key change: up to this release packages are signed with the DEV key (devices
+# on older firmware trust only DEV; this release trusts DEV and PROD), every
+# newer release with PROD (firmware_public_key.h). A device on firmware older
+# than this release must get this release first (pin it if newer ones exist).
+KEY_TRANSITION_RELEASE = "v88-beta195"
 DEFAULT_PORT = 8765
 # Local Apache (DocumentRoot /var/www/html, writable by the user): packages and
 # manifest are copied there, so no extra server has to run.
@@ -104,6 +112,43 @@ def release_key(tag: str):
         return None
     major = int(m.group(1))
     return (major, 1, 0) if m.group(2) is None else (major, 0, int(m.group(2)))
+
+
+def signing_key_path(release: str, forced: str | None) -> Path:
+    """Key for one release: --key/$SF_FIRMWARE_KEY if given, else DEV up to the
+    key-change release and PROD after it."""
+    if forced:
+        return Path(forced)
+    rk = release_key(release)
+    if rk is not None and rk <= release_key(KEY_TRANSITION_RELEASE):
+        return DEFAULT_KEY
+    return PROD_KEY
+
+
+class KeyRing:
+    """Loaded signing keys; packages verify against any of them."""
+
+    def __init__(self):
+        self.private = {}
+
+    def load(self, path: Path):
+        path = path.resolve()
+        if path not in self.private:
+            self.private[path] = signer.load_private_key(path)
+        return self.private[path]
+
+    def public_keys(self):
+        return [k.public_key() for k in self.private.values()]
+
+
+def verify_any(data: bytes, public_keys):
+    error = None
+    for key in public_keys:
+        try:
+            return signer.verify_package(data, key)
+        except Exception as exc:  # noqa: BLE001
+            error = exc
+    raise error or ValueError("kein Signierschlüssel geladen")
 
 
 def inspect(path: Path):
@@ -163,12 +208,12 @@ def read_pin(out: Path) -> str | None:
     return pin or None
 
 
-def list_packages(out: Path, public_key) -> dict[str, list[str]]:
+def list_packages(out: Path, public_keys) -> dict[str, list[str]]:
     """Valid packages per board, oldest first."""
     found: dict[str, list[str]] = {}
     for sfw in sorted((out / "firmware").glob("*/*.sfw")):
         try:
-            info = signer.verify_package(sfw.read_bytes(), public_key)
+            info = verify_any(sfw.read_bytes(), public_keys)
         except Exception:  # noqa: BLE001
             continue
         if release_key(info["release"]):
@@ -178,12 +223,12 @@ def list_packages(out: Path, public_key) -> dict[str, list[str]]:
     return found
 
 
-def write_manifest(out: Path, base_url: str, public_key, pin: str | None) -> list[dict]:
+def write_manifest(out: Path, base_url: str, public_keys, pin: str | None) -> list[dict]:
     """One entry per board: the newest package, or the pinned release only."""
     best: dict[str, dict] = {}
     for sfw in sorted((out / "firmware").glob("*/*.sfw")):
         try:
-            info = signer.verify_package(sfw.read_bytes(), public_key)
+            info = verify_any(sfw.read_bytes(), public_keys)
         except Exception as exc:  # noqa: BLE001 - report and skip a broken file
             print(f"  übersprungen (passt nicht zum Schlüssel): {sfw}: {exc}")
             continue
@@ -293,8 +338,9 @@ def main() -> int:
     )
     ap.add_argument("images", nargs="*",
                     help="Build-Dateien (.bin); ohne Angabe wird der neueste Build je Board gesucht")
-    ap.add_argument("--key", default=os.environ.get("SF_FIRMWARE_KEY", str(DEFAULT_KEY)),
-                    help=f"privater Signierschlüssel (Standard: $SF_FIRMWARE_KEY oder {DEFAULT_KEY.name})")
+    ap.add_argument("--key", default=os.environ.get("SF_FIRMWARE_KEY"),
+                    help=f"privater Signierschlüssel für alle Pakete (Standard: $SF_FIRMWARE_KEY, sonst "
+                         f"{DEFAULT_KEY.name} bis {KEY_TRANSITION_RELEASE} und danach {PROD_KEY})")
     ap.add_argument("--out", default=str(DEFAULT_OUT),
                     help=f"Paket- und Server-Ordner (Standard: {DEFAULT_OUT})")
     ap.add_argument("--host", default=None,
@@ -327,9 +373,13 @@ def main() -> int:
 
     out = Path(args.out).resolve()
     (out / "firmware").mkdir(parents=True, exist_ok=True)
-    key_path = Path(args.key)
-    private_key = signer.load_private_key(key_path)
-    public_key = private_key.public_key()
+    ring = KeyRing()
+    for path in ([Path(args.key)] if args.key else [DEFAULT_KEY, PROD_KEY]):
+        if path.is_file():
+            ring.load(path)
+        elif args.key or path == PROD_KEY:
+            print(f"WARNUNG: Signierschlüssel fehlt: {path}")
+    public_key = ring.public_keys()
 
     if args.list:
         pin = read_pin(out)
@@ -359,8 +409,6 @@ def main() -> int:
     if args.url:
         print(f"{base_url}/manifest.json")
         return 0
-    if key_path.name.endswith("_DEV.pem"):
-        print(f"Hinweis: signiert mit dem Entwicklungsschlüssel {key_path.name} (liegt im Repository).")
 
     if not args.serve_only:
         want = None if args.any_release else repo_release()
@@ -378,8 +426,12 @@ def main() -> int:
             if target.is_file() and target.read_bytes()[16:48] == image_sha:
                 print(f"Gleich     {board:9} {release:14} schon als Paket vorhanden (Image unverändert)")
             else:
-                info = signer.sign_file(path, private_key, target, board)
-                print(f"Signiert   {board:9} {info['release']:14} {info['size']:>9} B  <- {path}")
+                key_path = signing_key_path(release, args.key)
+                if not key_path.is_file():
+                    raise SystemExit(f"Signierschlüssel für {release} fehlt: {key_path}")
+                info = signer.sign_file(path, ring.load(key_path), target, board)
+                tag = "DEV" if key_path.name.endswith("_DEV.pem") else ("PROD" if key_path.name.endswith("_PROD.pem") else key_path.name)
+                print(f"Signiert   {board:9} {info['release']:14} {info['size']:>9} B  <- {path}  (Schlüssel {tag})")
             newer = [p.stem for p in target.parent.glob("*.sfw")
                      if release_key(p.stem) and release_key(release) and release_key(p.stem) > release_key(release)]
             if newer and not pin:
