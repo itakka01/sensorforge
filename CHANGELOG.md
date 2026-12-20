@@ -1,3 +1,12 @@
+## v88-beta193 — 2026-12-20 (SICHTBARER PRODUKTNAME „EXAPAN SENSOR“)
+
+**Ohne Hardwaretest gebaut.** Geprüft: Build aller drei Boards.
+
+- Der sichtbare Produktname ist jetzt **ExaPan Sensor** (vorher SensorForge), passend zur Produktfamilie ExaPan CAD/CAM. Geändert: `branding.h` (App-Name, „ExaPan Sensor Fabric“), alle sichtbaren Texte in WebConfig, WebPlayer, SD-Wartung, Sprachtexten und Logmeldungen (172 Stellen, nur in Zeichenketten), ONVIF-Hersteller/Profilnamen/Scope (`hardware/ExaPan-Sensor`), RTSP/HTTP-`Server:`-Kennung `ExaPan-Sensor/7.1.0`, Anmelde-Realm, Download-Namen (`exapan_sensor.log`, `exapan_sensor_*_diagnostic.txt`, `exapan_sensor_*.csv`, `ExaPan_Sensor_microphone_test.wav`).
+- **Standard-Gerätename / Hotspot** neuer oder zurückgesetzter Geräte: `exapan-sensor` (wird aus `branding.h` abgeleitet). Bestehende Geräte behalten ihren gespeicherten Namen.
+- **Bewusst unverändert** (sonst gingen Hardware-IDs, Lizenzen, verschlüsselte Daten oder der gemischte Cluster kaputt): `SENSORFORGE-HWID-V1`, `SENSORFORGE-STORAGE-*`, `SENSORFORGE-SD-ENC/MAC-V1`, `SENSORFORGE-CONFIG-SECRETS-V1`, `SENSORFORGE-LOG-STORAGE-V1`, `SensorForgeClusterIdV1/KeyV2/TagV2`, `SensorForge/ESP-NOW/time/HMAC/v1`, API-Header `X-SensorForge-*`, Firmware-Marker `SENSORFORGE|…`, ONVIF-Tokens `sensorforge_*`, MJPEG-Boundary, versteckte SD-Testdateien, Standard-Passwort (wird vor dem Verkauf ohnehin ersetzt). Ebenso Ordner, Repo, `sensorforge.ino`, C++-Typnamen, Werkzeuge und die IL1-Produktkennung (Nummer 1).
+- Ein Browser fragt nach dem Update einmal neu nach dem Stream-Passwort (neuer Realm-Name); ein NVR erkennt die Kamera ggf. mit neuem Herstellernamen.
+
 ## v88-beta192 — 2026-12-20 (LIZENZCODES IL1 VON ITAKKA LICENSECARE)
 
 **Ohne Hardwaretest gebaut** (Boards nach dem Umzug noch nicht erreichbar). Geprüft: Build aller drei Boards, Host-Tests (die 23 Testfälle von LicenseCare mit der eingebauten Bibliothek; DER-Umwandlung von Schlüssel und Signatur gegen OpenSSL, 20.000 Signaturen ohne Abweichung).

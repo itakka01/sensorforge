@@ -135,7 +135,7 @@ String bannerHtml()
     return
         String("<div class='flash-notice' style='border-color:#f2b8b5;border-left-color:var(--danger);background:#fff1f0'>"
                "<strong style='color:var(--danger)'>&#9888; Abgesicherter Modus</strong><br>"
-               "SensorForge ist ") + String((unsigned)crashes) +
+               "ExaPan Sensor ist ") + String((unsigned)crashes) +
         " Mal in Folge abgestürzt, bevor es stabil lief (zuletzt: " + reasonName(lastReason) + "). "
         "Es laufen nur WLAN und WebConfig; Kamera, Aufnahme, Bewegungserkennung, Radar und Cluster sind aus. "
         "Ein Software-Neustart bleibt im abgesicherten Modus. Normal startet das Gerät nach dem Trennen "

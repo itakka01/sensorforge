@@ -112,7 +112,7 @@ static String clusterPageHtml()
 
     html +=
         "<div class='page-title'><div><h2>Cluster-Status auf Gerät " +
-        htmlEscape(cfg_hostname.length() ? cfg_hostname : String("sensorforge")) + "</h2>"
+        htmlEscape(cfg_hostname.length() ? cfg_hostname : String("exapan-sensor")) + "</h2>"
         "<p class='muted'>Lokaler Geräteverbund für gemeinsame Statusdaten und spätere Multi-Kamera-Funktionen.</p>"
         "</div></div>";
 
@@ -391,7 +391,7 @@ static void handleClusterHwMeterStatus() {
 
 static void handleClusterHwMeterCsv() {
     server.sendHeader("Cache-Control", "no-store");
-    server.sendHeader("Content-Disposition", "attachment; filename=sensorforge_gpio_meter.csv");
+    server.sendHeader("Content-Disposition", "attachment; filename=exapan_sensor_gpio_meter.csv");
     server.send(200, "text/csv; charset=utf-8", ClusterHwTimeMeter::csv());
 }
 
@@ -443,7 +443,7 @@ static void handleClusterCoordinatePage()
     }
     String html = htmlHeader();
     html += "<div class='page-title'><div><h2>Cluster koordinieren – " +
-        htmlEscape(cfg_hostname.length() ? cfg_hostname : String("sensorforge")) +
+        htmlEscape(cfg_hostname.length() ? cfg_hostname : String("exapan-sensor")) +
         "</h2><p class='muted'>Aktionen für den lokalen Clusterverbund</p></div></div>";
     html += clusterCapacityWarningHtml("sfCoordCapacityWarning");
     html += kClusterCapacityJs;

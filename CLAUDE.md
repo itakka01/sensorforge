@@ -1,4 +1,6 @@
-# SensorForge - KI-Entwickler-Referenz
+# ExaPan Sensor (früher SensorForge) - KI-Entwickler-Referenz
+
+**Name:** Sichtbarer Produktname seit v88-beta193 ist **ExaPan Sensor**. Im Code, in Dateien und Kennungen bleibt `sensorforge`/`SENSORFORGE`; die Krypto-/Protokollkennungen (`SENSORFORGE-HWID-V1`, `SENSORFORGE-STORAGE-*`, `SENSORFORGE-SD-ENC-V1`, `SENSORFORGE-CONFIG-SECRETS-V1`, `SensorForgeCluster*V*`, `SensorForge/ESP-NOW/time/HMAC/v1`, Header `X-SensorForge-*`, ONVIF-Tokens, MJPEG-Boundary) **nie ändern**.
 
 **Version:** v88-beta190 (Stand: 2026-10-27; erste stabile Version v87 am 2026-10-27, seither Release 88)
 **Projekt:** ESP32-S3 Kamera/Sensor-Firmware mit Cluster-Betrieb

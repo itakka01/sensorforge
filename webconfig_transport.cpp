@@ -389,7 +389,7 @@ static void handleTransportPage()
         "</select><small>Stunden</small></label>"
         "</div>"
         "<small>Standard: 10 Minuten</small>"
-        "<div class='muted'>Nach diesem Abstand wacht SensorForge kurz auf und prüft, ob die Kamera weiterhin abgedeckt ist. "
+        "<div class='muted'>Nach diesem Abstand wacht ExaPan Sensor kurz auf und prüft, ob die Kamera weiterhin abgedeckt ist. "
         "Dazwischen bleibt das Gerät im stromsparenden Timer-Deep-Sleep.</div></div>";
 
     html +=
@@ -407,7 +407,7 @@ static void handleTransportPage()
         "<input class='transport-time-field' id='transportInstallDelaySeconds' name='transport_install_delay_seconds' type='number' min='0' max='86400' value='" +
         String(cfg_transport_install_delay_seconds) +
         "'> <small>Sekunden</small>"
-        "<div class='muted'>Zeit für Montage und Verlassen des Bildbereichs, bevor SensorForge wieder in den normalen Betrieb zurückkehrt.</div></div>";
+        "<div class='muted'>Zeit für Montage und Verlassen des Bildbereichs, bevor ExaPan Sensor wieder in den normalen Betrieb zurückkehrt.</div></div>";
 
     html +=
         "<div style='margin-bottom:16px'>"
@@ -447,7 +447,7 @@ static void handleTransportPage()
     html +=
         "</select><small>Tage</small></label>"
         "</div>"
-        "<div class='muted'>Harte Sicherheitsgrenze für die gesamte Transportphase. Nach Ablauf wechselt SensorForge unabhängig von der Lichtmessung in den Normalbetrieb.</div></div>";
+        "<div class='muted'>Harte Sicherheitsgrenze für die gesamte Transportphase. Nach Ablauf wechselt ExaPan Sensor unabhängig von der Lichtmessung in den Normalbetrieb.</div></div>";
 
     html +=
         "<div class='form-actions'><button id='transportRemeasureButton' type='button'>Neu messen</button></div>"
@@ -469,7 +469,7 @@ static void handleTransportPage()
 
     if (!cfg_transport_mode) {
         html +=
-            "<p class='muted'>Nach dem Aktivieren wird transport_mode=1 persistent gespeichert und SensorForge neu gestartet. "
+            "<p class='muted'>Nach dem Aktivieren wird transport_mode=1 persistent gespeichert und ExaPan Sensor neu gestartet. "
             "Beim Boot springt die Firmware direkt in den Timer-only Transportpfad.</p>"
             "<form method='POST' action='/transport_activate' "
             "onsubmit=\"return confirm('Grenzwerte gespeichert und Kamera vollständig schwarz abgeklebt? Transportmodus jetzt aktivieren?');\">"
@@ -764,14 +764,14 @@ static void sendTransportTransitionPage(
     if (activating) {
         html +=
             "<p><b>Kamera muss jetzt vollständig schwarz abgeklebt sein.</b></p>"
-            "<p class='muted'>SensorForge startet neu. Radar/PIR werden danach nicht als Wake-Quelle verwendet; WLAN bleibt aus. "
+            "<p class='muted'>ExaPan Sensor startet neu. Radar/PIR werden danach nicht als Wake-Quelle verwendet; WLAN bleibt aus. "
             "Das Gerät wacht nur per Timer auf, prüft die Kamera und schläft bei weiterhin schwarzem Bild wieder ein. "
             "Nach bestätigtem Entfernen der Abdeckung läuft die konfigurierte Installations-Wartezeit ab. "
             "Spätestens nach der maximalen Transportdauer wird unabhängig von der Lichtmessung in den Normalbetrieb gewechselt.</p>";
     } else {
         html +=
             "<p><b>Transportmodus ist deaktiviert.</b></p>"
-            "<p class='muted'>SensorForge startet neu und kehrt in den normalen Betrieb zurück.</p>";
+            "<p class='muted'>ExaPan Sensor startet neu und kehrt in den normalen Betrieb zurück.</p>";
     }
 
     html +=

@@ -247,7 +247,7 @@ static String scopesText()
         "onvif://www.onvif.org/type/video_encoder "
         "onvif://www.onvif.org/type/Network_Video_Transmitter "
         "onvif://www.onvif.org/Profile/Streaming "
-        "onvif://www.onvif.org/hardware/SensorForge "
+        "onvif://www.onvif.org/hardware/ExaPan-Sensor "
         "onvif://www.onvif.org/name/" + uriComponent(cfg_hostname);
 
     if (cfg_camera_location.length())
@@ -563,7 +563,7 @@ static bool requireOnvifAuthentication(
     if (onvifRequestAuthenticated(server, body, preAuthAllowed))
         return true;
 
-    server.requestAuthentication(DIGEST_AUTH, "SensorForge ONVIF");
+    server.requestAuthentication(DIGEST_AUTH, "ExaPan Sensor ONVIF");
     return false;
 }
 
@@ -682,14 +682,14 @@ static String profileXml()
     xml.reserve(2200);
     xml +=
         "<trt:Profiles token=\"" + String(ONVIF_PROFILE_TOKEN) + "\" fixed=\"true\">"
-        "<tt:Name>SensorForge Main</tt:Name>"
+        "<tt:Name>ExaPan Sensor Main</tt:Name>"
         "<tt:VideoSourceConfiguration token=\"" + String(ONVIF_VIDEO_SOURCE_CONFIG_TOKEN) + "\">"
-        "<tt:Name>SensorForge Camera</tt:Name><tt:UseCount>1</tt:UseCount>"
+        "<tt:Name>ExaPan Sensor Camera</tt:Name><tt:UseCount>1</tt:UseCount>"
         "<tt:SourceToken>" + String(ONVIF_VIDEO_SOURCE_TOKEN) + "</tt:SourceToken>"
         "<tt:Bounds x=\"0\" y=\"0\" width=\"" + String(width) + "\" height=\"" + String(height) + "\"/>"
         "</tt:VideoSourceConfiguration>"
         "<tt:VideoEncoderConfiguration token=\"" + String(ONVIF_VIDEO_ENCODER_CONFIG_TOKEN) + "\">"
-        "<tt:Name>SensorForge JPEG</tt:Name><tt:UseCount>1</tt:UseCount>"
+        "<tt:Name>ExaPan Sensor JPEG</tt:Name><tt:UseCount>1</tt:UseCount>"
         "<tt:Encoding>JPEG</tt:Encoding>"
         "<tt:Resolution><tt:Width>" + String(width) + "</tt:Width><tt:Height>" + String(height) + "</tt:Height></tt:Resolution>"
         "<tt:Quality>" + String(onvifQuality()) + "</tt:Quality>"
@@ -979,7 +979,7 @@ static void handleMediaService()
         sendSoap(server,
             "<trt:GetVideoSourceConfigurationResponse>"
             "<trt:Configuration token=\"" + String(ONVIF_VIDEO_SOURCE_CONFIG_TOKEN) + "\">"
-            "<tt:Name>SensorForge Camera</tt:Name><tt:UseCount>1</tt:UseCount>"
+            "<tt:Name>ExaPan Sensor Camera</tt:Name><tt:UseCount>1</tt:UseCount>"
             "<tt:SourceToken>" + String(ONVIF_VIDEO_SOURCE_TOKEN) + "</tt:SourceToken>"
             "<tt:Bounds x=\"0\" y=\"0\" width=\"" + String(width) + "\" height=\"" + String(height) + "\"/>"
             "</trt:Configuration></trt:GetVideoSourceConfigurationResponse>"
@@ -994,7 +994,7 @@ static void handleMediaService()
         sendSoap(server,
             "<trt:GetVideoSourceConfigurationsResponse>"
             "<trt:Configurations token=\"" + String(ONVIF_VIDEO_SOURCE_CONFIG_TOKEN) + "\">"
-            "<tt:Name>SensorForge Camera</tt:Name><tt:UseCount>1</tt:UseCount>"
+            "<tt:Name>ExaPan Sensor Camera</tt:Name><tt:UseCount>1</tt:UseCount>"
             "<tt:SourceToken>" + String(ONVIF_VIDEO_SOURCE_TOKEN) + "</tt:SourceToken>"
             "<tt:Bounds x=\"0\" y=\"0\" width=\"" + String(width) + "\" height=\"" + String(height) + "\"/>"
             "</trt:Configurations></trt:GetVideoSourceConfigurationsResponse>"
@@ -1014,7 +1014,7 @@ static void handleMediaService()
         sendSoap(server,
             "<trt:GetVideoEncoderConfigurationResponse>"
             "<trt:Configuration token=\"" + String(ONVIF_VIDEO_ENCODER_CONFIG_TOKEN) + "\">"
-            "<tt:Name>SensorForge JPEG</tt:Name><tt:UseCount>1</tt:UseCount><tt:Encoding>JPEG</tt:Encoding>"
+            "<tt:Name>ExaPan Sensor JPEG</tt:Name><tt:UseCount>1</tt:UseCount><tt:Encoding>JPEG</tt:Encoding>"
             "<tt:Resolution><tt:Width>" + String(width) + "</tt:Width><tt:Height>" + String(height) + "</tt:Height></tt:Resolution>"
             "<tt:Quality>" + String(onvifQuality()) + "</tt:Quality>"
             "<tt:RateControl><tt:FrameRateLimit>" + String(cfg_fps) + "</tt:FrameRateLimit><tt:EncodingInterval>1</tt:EncodingInterval><tt:BitrateLimit>0</tt:BitrateLimit></tt:RateControl>"
@@ -1032,7 +1032,7 @@ static void handleMediaService()
         sendSoap(server,
             "<trt:GetVideoEncoderConfigurationsResponse>"
             "<trt:Configurations token=\"" + String(ONVIF_VIDEO_ENCODER_CONFIG_TOKEN) + "\">"
-            "<tt:Name>SensorForge JPEG</tt:Name><tt:UseCount>1</tt:UseCount><tt:Encoding>JPEG</tt:Encoding>"
+            "<tt:Name>ExaPan Sensor JPEG</tt:Name><tt:UseCount>1</tt:UseCount><tt:Encoding>JPEG</tt:Encoding>"
             "<tt:Resolution><tt:Width>" + String(width) + "</tt:Width><tt:Height>" + String(height) + "</tt:Height></tt:Resolution>"
             "<tt:Quality>" + String(onvifQuality()) + "</tt:Quality>"
             "<tt:RateControl><tt:FrameRateLimit>" + String(cfg_fps) + "</tt:FrameRateLimit><tt:EncodingInterval>1</tt:EncodingInterval><tt:BitrateLimit>0</tt:BitrateLimit></tt:RateControl>"

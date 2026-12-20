@@ -686,7 +686,7 @@ static bool evaluateIl1Code(
         if (checkStatus == IL1_VALID)
             error = String("IL1 code not usable on this device: ") + il1_status_name(result.status);
         else if (token.type == IL1_T_LEASE || token.type == IL1_T_KILL)
-            error = "IL1 code type is not used by SensorForge devices";
+            error = "IL1 code type is not used by ExaPan Sensor devices";
         else
             error = String("IL1 code rejected: ") + il1_status_name(checkStatus);
         return false;

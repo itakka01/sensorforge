@@ -119,7 +119,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"Für Wartung oder Konfigurationsänderungen kann die automatische Bewegungsauslösung vorübergehend pausiert werden.", "Automatic motion-triggered recording can be paused temporarily for maintenance or configuration changes."}, // UI_REC_NOTE_ARMED
     {"Die Aufnahmeautomatik ist durch recording_not_before zeitlich gesperrt. Bewegung wird erkannt, startet aber vor der Freigabezeit keine Aufnahme.", "Recording automation is time-locked by recording_not_before. Motion is detected but does not start a recording before the release time."}, // UI_REC_NOTE_TIMELOCK
     {"Sicherheitsfunktion:", "Safety function:"}, // UI_SAFETY_FUNCTION
-    {"Die Pause wird automatisch aufgehoben, wenn etwa 35 Sekunden keine sichtbare SensorForge-Webseite mehr aktiv ist.", "The pause is released automatically when no visible SensorForge web page has been active for about 35 seconds."}, // UI_PAUSE_AUTO_RELEASE
+    {"Die Pause wird automatisch aufgehoben, wenn etwa 35 Sekunden keine sichtbare ExaPan-Sensor-Webseite mehr aktiv ist.", "The pause is released automatically when no visible ExaPan Sensor web page has been active for about 35 seconds."}, // UI_PAUSE_AUTO_RELEASE
     {"Die manuelle Pause kann zusätzlich verwendet werden.", "The manual pause can also be used."}, // UI_MANUAL_PAUSE_AVAILABLE
     {"Aufnahme wieder aktivieren", "Enable recording again"}, // UI_RESUME_RECORDING
     {"Aufnahmeautomatik pausieren", "Pause recording automation"}, // UI_PAUSE_RECORDING
@@ -144,7 +144,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"vor", ""}, // UI_MOTION_AGO
     {"", " ago"}, // UI_MOTION_AGO_SUFFIX
     {"Radar-Konfiguration nicht verfügbar", "Radar configuration unavailable"}, // UI_RADAR_CONFIG_UNAVAILABLE
-    {"Beim Systemstart wurde nach vier Versuchen kein LD2410S erkannt. SensorForge verwendet den digitalen PIR/Presence-Eingang.", "No LD2410S was detected after four attempts during startup. SensorForge is using the digital PIR/presence input."}, // UI_RADAR_CONFIG_PIR_NOTE
+    {"Beim Systemstart wurde nach vier Versuchen kein LD2410S erkannt. ExaPan Sensor verwendet den digitalen PIR/Presence-Eingang.", "No LD2410S was detected after four attempts during startup. ExaPan Sensor is using the digital PIR/presence input."}, // UI_RADAR_CONFIG_PIR_NOTE
     {"Testet die Aufnahmeauslösung ohne reale Radar-/PIR-Bewegung.", "Tests recording triggering without real radar/PIR motion."}, // UI_SIM_DESCRIPTION
     {"Dauer", "Duration"}, // UI_DURATION
     {"Sekunden", "seconds"}, // UI_SECONDS
@@ -167,7 +167,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"SD Format fehlgeschlagen", "SD format failed"}, // UI_NOTICE_SD_FORMAT_FAILED_TITLE
     {"Die Formatierung konnte nicht sauber abgeschlossen werden. Die vorherige Config-Policy wurde soweit möglich beibehalten. Bitte SD-Status prüfen.", "Formatting could not be completed cleanly. The previous config policy was preserved where possible. Check SD status."}, // UI_NOTICE_SD_FORMAT_FAILED_BODY
     {"SD Format nicht unterstützt", "SD format not supported"}, // UI_NOTICE_SD_FORMAT_UNSUPPORTED_TITLE
-    {"Der aktive Storage-Backend/Core stellt die für SensorForge benötigten RAW-/Remount-Funktionen nicht bereit. Es wurden keine Daten verändert.", "The active storage backend/core does not provide the RAW/remount functions required by SensorForge. No data was changed."}, // UI_NOTICE_SD_FORMAT_UNSUPPORTED_BODY
+    {"Der aktive Storage-Backend/Core stellt die für ExaPan Sensor benötigten RAW-/Remount-Funktionen nicht bereit. Es wurden keine Daten verändert.", "The active storage backend/core does not provide the RAW/remount functions required by ExaPan Sensor. No data was changed."}, // UI_NOTICE_SD_FORMAT_UNSUPPORTED_BODY
     {"Secure Erase abgeschlossen", "Secure erase completed"}, // UI_NOTICE_SD_SECURE_DONE_TITLE
     {"Die ganze SD-Karte wurde gelöscht (Löschbefehl der Karte oder Überschreiben mit Nullen) und FAT neu erzeugt. Die vorherige Config-Policy wurde beibehalten.", "The whole SD card was erased (card erase command or zero overwrite) and FAT was recreated. The previous config policy was preserved."}, // UI_NOTICE_SD_SECURE_DONE_BODY
     {"Secure Erase nicht vollständig", "Secure erase incomplete"}, // UI_NOTICE_SD_SECURE_FAILED_TITLE
@@ -187,7 +187,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"NOTPROGRAMM", "EMERGENCY"}, // UI_THERMAL_STATE_EMERGENCY
     {"Lizenz", "License"}, // UI_NAV_LICENSE
     {"Lizenzierung", "Licensing"}, // UI_LICENSE_TITLE
-    {"Boardgebundene SensorForge-Lizenz. Die Hardware-ID ist fest aus der Factory-eFuse-Identität dieses Geräts abgeleitet.", "Board-bound SensorForge license. The hardware ID is derived permanently from this device's factory eFuse identity."}, // UI_LICENSE_SUBTITLE
+    {"Boardgebundene ExaPan-Sensor-Lizenz. Die Hardware-ID ist fest aus der Factory-eFuse-Identität dieses Geräts abgeleitet.", "Board-bound ExaPan Sensor license. The hardware ID is derived permanently from this device's factory eFuse identity."}, // UI_LICENSE_SUBTITLE
     {"Lizenzstatus", "License status"}, // UI_LICENSE_STATUS
     {"Hardware-ID", "Hardware ID"}, // UI_LICENSE_HARDWARE_ID
     {"Edition", "Edition"}, // UI_LICENSE_EDITION
@@ -236,7 +236,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"Gespeicherte WLAN-, Hotspot- und Web-Passwörter sind in dieser Datei gerätegebunden als SFSEC1 verschlüsselt und nicht im Klartext enthalten.", "Stored Wi-Fi, hotspot and web passwords are device-bound and encrypted as SFSEC1 in this file; they are not stored in plaintext."}, // UI_CONFIG_SECRETS_DOWNLOAD_NOTE
     {"Bildbewegung", "Image motion"}, // UI_NAV_IMAGE_MOTION
     {"Bewegungserkennung im Bild", "Motion detection in the image"}, // UI_IMAGE_MOTION_TITLE
-    {"Hier stellst du ein, wie SensorForge Bewegung im Kamerabild erkennt. Die Vorschau zeigt live, ob die Erkennung anspricht. Welche Quelle tatsächlich eine Aufnahme starten darf, wird separat unter Konfiguration > Aufnahme festgelegt. Solange diese Seite geöffnet ist, ist die Live-Vorschau aktiv; neue automatische Aufnahmen werden deshalb aus Sicherheitsgründen blockiert. Die Analyse auf dieser Seite dient nur zum Einstellen und Testen und startet selbst keine Aufnahme.", "Configure here how SensorForge detects motion in the camera image. The preview shows live whether detection responds. Which source is actually allowed to start a recording is selected separately under Configuration > Recording. While this page is open, the live preview is active, so new automatic recordings are blocked for safety. Analysis on this page is only for setup and testing and does not start a recording itself."}, // UI_IMAGE_MOTION_SUBTITLE
+    {"Hier stellst du ein, wie ExaPan Sensor Bewegung im Kamerabild erkennt. Die Vorschau zeigt live, ob die Erkennung anspricht. Welche Quelle tatsächlich eine Aufnahme starten darf, wird separat unter Konfiguration > Aufnahme festgelegt. Solange diese Seite geöffnet ist, ist die Live-Vorschau aktiv; neue automatische Aufnahmen werden deshalb aus Sicherheitsgründen blockiert. Die Analyse auf dieser Seite dient nur zum Einstellen und Testen und startet selbst keine Aufnahme.", "Configure here how ExaPan Sensor detects motion in the camera image. The preview shows live whether detection responds. Which source is actually allowed to start a recording is selected separately under Configuration > Recording. While this page is open, the live preview is active, so new automatic recordings are blocked for safety. Analysis on this page is only for setup and testing and does not start a recording itself."}, // UI_IMAGE_MOTION_SUBTITLE
     {"Bildanalyse verwenden", "Use image analysis"}, // UI_IMAGE_MOTION_ACTIVE
     {"Wann soll eine Aufnahme starten?", "When should a recording start?"}, // UI_IMAGE_MOTION_DECISION
     {"Direkt – Sensor startet Aufnahme sofort", "Direct – sensor starts recording immediately"}, // UI_IMAGE_MOTION_DIRECT
@@ -275,7 +275,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"Ohne rote Markierung = aktiv überwacht", "No red overlay = actively monitored"}, // UI_IMAGE_MOTION_ROI_ACTIVE_LEGEND
     {"Rötlich markiert = von der Bildanalyse ignoriert", "Red shaded = ignored by image analysis"}, // UI_IMAGE_MOTION_ROI_EXCLUDED_LEGEND
     {"Standardwerte einsetzen", "Insert default values"}, // UI_IMAGE_MOTION_RESET_DEFAULTS
-    {"Setzt alle Felder und den Überwachungsbereich im Formular auf die SensorForge-Standardwerte zurück. Es wird noch nichts gespeichert; erst 'Einstellungen speichern' übernimmt die Werte dauerhaft.", "Resets all fields and the monitored area in the form to the SensorForge defaults. Nothing is saved yet; only Save settings stores the values permanently."}, // UI_IMAGE_MOTION_RESET_DEFAULTS_HELP
+    {"Setzt alle Felder und den Überwachungsbereich im Formular auf die ExaPan-Sensor-Standardwerte zurück. Es wird noch nichts gespeichert; erst 'Einstellungen speichern' übernimmt die Werte dauerhaft.", "Resets all fields and the monitored area in the form to the ExaPan Sensor defaults. Nothing is saved yet; only Save settings stores the values permanently."}, // UI_IMAGE_MOTION_RESET_DEFAULTS_HELP
     {"Standardwerte wurden in das Formular eingesetzt. Zum Übernehmen bitte Einstellungen speichern.", "Default values were inserted into the form. Save settings to apply them."}, // UI_IMAGE_MOTION_RESET_DEFAULTS_DONE
     {"Analysiert die aktuelle Kameraszene mit den gespeicherten Einstellungen. Es wird keine Aufnahme gestartet. Das Ergebnis wird darunter in verständlicher Form angezeigt. Nach Änderungen an den Feldern zuerst speichern.", "Analyzes the current camera scene using the saved settings. No recording is started. The result is shown below in an understandable form. Save first after changing any fields."}, // UI_IMAGE_MOTION_TEST_HELP
     {"Verwirft den bisher gelernten Hintergrund und lernt die aktuelle ruhige Szene neu. Sinnvoll nach einer Kameraverschiebung oder wenn sich die Umgebung dauerhaft verändert hat. Während des Lernens sollte sich im überwachten Bereich möglichst nichts bewegen. Die Einstellungen selbst bleiben unverändert.", "Discards the previously learned background and relearns the current quiet scene. Useful after moving the camera or when the environment has changed permanently. While learning, there should be as little motion as possible in the monitored area. Settings themselves remain unchanged."}, // UI_IMAGE_MOTION_RESET_BG_HELP
@@ -307,7 +307,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"Sensor + Bildbestätigung – Bildbewegung muss bestätigen", "Sensor + image verification – image motion must confirm"}, // UI_RECORDING_TRIGGER_VERIFY
     {"Nur Bildbewegung – Sensor dient im Sleep nur zum Aufwecken", "Image motion only – sensor is wake-only during sleep"}, // UI_RECORDING_TRIGGER_IMAGE_ONLY
     {"Legt fest, wodurch eine automatische Aufnahme startet. 'Sensor direkt' ist der bisherige schnelle Pfad. 'Sensor + Bildbestätigung' benötigt zuerst Radar/PIR und anschließend bestätigte Bildbewegung. 'Nur Bildbewegung' lässt die Kamera entscheiden; im Light Sleep bleibt Radar/PIR lediglich die Hardware-Wakequelle.", "Defines what starts an automatic recording. Direct sensor is the existing low-latency path. Sensor + image verification requires radar/PIR first and then confirmed image motion. Image motion only lets the camera decide; in light sleep radar/PIR remains only the hardware wake source."}, // UI_RECORDING_TRIGGER_HELP
-    {"Bildbewegung ist ausgeschaltet. Bildbasierte Aufnahmemodi sind damit momentan nicht aktiv; SensorForge verwendet bis zur Aktivierung den direkten Sensorpfad.", "Image motion is disabled. Image-based recording modes are currently inactive; SensorForge uses the direct sensor path until image motion is enabled."}, // UI_RECORDING_TRIGGER_IMAGE_DISABLED_WARNING
+    {"Bildbewegung ist ausgeschaltet. Bildbasierte Aufnahmemodi sind damit momentan nicht aktiv; ExaPan Sensor verwendet bis zur Aktivierung den direkten Sensorpfad.", "Image motion is disabled. Image-based recording modes are currently inactive; ExaPan Sensor uses the direct sensor path until image motion is enabled."}, // UI_RECORDING_TRIGGER_IMAGE_DISABLED_WARNING
     {"Bildbewegung einstellen", "Configure image motion"}, // UI_RECORDING_TRIGGER_IMAGE_SETTINGS
     {"Live-Erkennung", "Live detection"}, // UI_IMAGE_MOTION_LIVE_TITLE
     {"Status", "Status"}, // UI_IMAGE_MOTION_LIVE_STATUS
@@ -341,12 +341,12 @@ static const UiTextEntry UI_TEXTS[] = {
     {"noch zu wenig Daten", "not enough data yet"}, // UI_SHOOTER_EST_WAITING
     {"Grobe Schätzung aus bisheriger Filterquote und JPEG-Größe; Dateisystem-/Verschlüsselungs-Overhead ist nicht eingerechnet.", "Rough estimate from the observed filter ratio and JPEG size; filesystem/encryption overhead is not included."}, // UI_SHOOTER_EST_NOTE
     {"Audio / Mikrofon", "Audio / microphone"}, // UI_AUDIO_TITLE
-    {"Im normalen Modus verwendet SensorForge die fest im Boardprofil definierte Audioquelle. Externe Mikrofone werden im Expert-Modus zur Laufzeit konfiguriert; dafür ist keine eigene Firmwarevariante nötig.", "In normal mode SensorForge uses the fixed audio source defined by the board profile. External microphones are configured at runtime in Expert mode; no separate firmware variant is required."}, // UI_AUDIO_SUBTITLE
+    {"Im normalen Modus verwendet ExaPan Sensor die fest im Boardprofil definierte Audioquelle. Externe Mikrofone werden im Expert-Modus zur Laufzeit konfiguriert; dafür ist keine eigene Firmwarevariante nötig.", "In normal mode ExaPan Sensor uses the fixed audio source defined by the board profile. External microphones are configured at runtime in Expert mode; no separate firmware variant is required."}, // UI_AUDIO_SUBTITLE
     {"Audioquelle", "Audio source"}, // UI_AUDIO_SOURCE
     {"Board-Standard", "Board default"}, // UI_AUDIO_SOURCE_BOARD_DEFAULT
     {"Externes Mikrofon", "External microphone"}, // UI_AUDIO_SOURCE_EXTERNAL
     {"Audio Expert-Modus", "Audio Expert mode"}, // UI_AUDIO_EXPERT_MODE
-    {"Nur für externe Hardware. Falsche GPIO-Zuordnungen können Kamera, SD, Radar, RTC oder andere Boardfunktionen stören und werden soweit möglich von SensorForge abgewiesen.", "For external hardware only. Incorrect GPIO assignments can interfere with camera, SD, radar, RTC or other board functions and are rejected by SensorForge where possible."}, // UI_AUDIO_EXPERT_HELP
+    {"Nur für externe Hardware. Falsche GPIO-Zuordnungen können Kamera, SD, Radar, RTC oder andere Boardfunktionen stören und werden soweit möglich von ExaPan Sensor abgewiesen.", "For external hardware only. Incorrect GPIO assignments can interfere with camera, SD, radar, RTC or other board functions and are rejected by ExaPan Sensor where possible."}, // UI_AUDIO_EXPERT_HELP
     {"Hinweis: GPIO19/20 sind standardmäßig USB/JTAG; GPIO0/3/45/46 sind Boot-Strapping-Pins. Deren Verwendung bleibt eine bewusste Expert-Entscheidung. GPIO26..37 werden für externe Audio-Hardware grundsätzlich gesperrt, um Flash/PSRAM nicht zu gefährden.", "Note: GPIO19/20 are USB/JTAG by default; GPIO0/3/45/46 are boot strapping pins. Using them remains an explicit Expert decision. GPIO26..37 are always blocked for external audio hardware to protect flash/PSRAM."}, // UI_AUDIO_GPIO_WARNING
     {"Audio-Backend", "Audio backend"}, // UI_AUDIO_BACKEND
     {"PDM-Mikrofon", "PDM microphone"}, // UI_AUDIO_BACKEND_PDM
@@ -364,7 +364,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"Erweiterte Audioeinstellungen", "Advanced audio settings"}, // UI_AUDIO_ADVANCED_TITLE
     {"Diese Werte sind für erfahrene Benutzer und externe Mikrofonhardware gedacht. Der User-Modus verwendet den Board-Standard.", "These values are intended for experienced users and external microphone hardware. User mode uses the board default."}, // UI_AUDIO_ADVANCED_HELP
     {"Schließen", "Close"}, // UI_AUDIO_CLOSE
-    {"Bei Audio = an verwendet SensorForge für normale Aufnahmen automatisch MKV. AVI bleibt vorerst video-only.", "When Audio = on, SensorForge automatically uses MKV for normal recordings. AVI remains video-only for now."}, // UI_AUDIO_MKV_REQUIRED
+    {"Bei Audio = an verwendet ExaPan Sensor für normale Aufnahmen automatisch MKV. AVI bleibt vorerst video-only.", "When Audio = on, ExaPan Sensor automatically uses MKV for normal recordings. AVI remains video-only for now."}, // UI_AUDIO_MKV_REQUIRED
     {"Mikrofon 10 Sekunden testen", "Test microphone for 10 seconds"}, // UI_AUDIO_MIC_TEST_BUTTON
     {"Nimmt mit den aktuell gespeicherten Audioeinstellungen etwa 10 Sekunden auf. Danach kann die Testaufnahme direkt im Browser angehört werden. Die temporäre WAV-Datei wird beim nächsten Test überschrieben.", "Records about 10 seconds using the currently saved audio settings. The test recording can then be played directly in the browser. The temporary WAV file is overwritten by the next test."}, // UI_AUDIO_MIC_TEST_HELP
     {"Im Netzwerk-Streamer-Modus besitzt der Streamer den Audio-Capture. Für den Mikrofontest bitte in einen normalen Betriebsmodus wechseln.", "In Network Streamer mode the streamer owns audio capture. Switch to a normal operating mode for the microphone test."}, // UI_AUDIO_MIC_TEST_STREAMER_BLOCKED
@@ -377,7 +377,7 @@ static const UiTextEntry UI_TEXTS[] = {
     {"ORANGE", "ORANGE"}, // UI_AUDIO_LOAD_ORANGE
     {"ROT", "RED"}, // UI_AUDIO_LOAD_RED
     {"Systemtest", "System test"}, // UI_RECORDING_LOAD_TITLE
-    {"Prüft SensorForge unter realer Aufnahmelast mit den aktuell gespeicherten Einstellungen. Kamera, Aufnahme, SD, Speicher, Temperatur, Audio falls aktiviert und Verschlüsselung falls aktiviert werden gemeinsam geprüft.", "Checks SensorForge under real recording load using the currently saved settings. Camera, recording, SD, memory, temperature, audio when enabled, and encryption when enabled are tested together."}, // UI_RECORDING_LOAD_HELP
+    {"Prüft ExaPan Sensor unter realer Aufnahmelast mit den aktuell gespeicherten Einstellungen. Kamera, Aufnahme, SD, Speicher, Temperatur, Audio falls aktiviert und Verschlüsselung falls aktiviert werden gemeinsam geprüft.", "Checks ExaPan Sensor under real recording load using the currently saved settings. Camera, recording, SD, memory, temperature, audio when enabled, and encryption when enabled are tested together."}, // UI_RECORDING_LOAD_HELP
     {"Testdauer", "Test duration"}, // UI_RECORDING_LOAD_DURATION
     {"Systemtest starten", "Start system test"}, // UI_RECORDING_LOAD_BUTTON
     {"Verwendet ausschließlich die aktuell gespeicherten Einstellungen. Änderungen im Formular daher zuerst speichern. 30 s ist der schnelle Standardtest; 5 bis 60 Minuten eignen sich für Langzeit-, Temperatur- und seltene Latenzspitzen.", "Uses only the currently saved settings. Save form changes first. 30 s is the quick standard test; 5 to 60 minutes are intended for sustained load, thermal behavior and rare latency spikes."}, // UI_RECORDING_LOAD_SAVED_NOTE

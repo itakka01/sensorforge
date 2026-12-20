@@ -6,9 +6,9 @@
 // Firmware-owned identity. Intentionally not exposed through config.txt.
 // Change release identity here so WebConfig and WebPlayer stay in sync.
 
-#define SENSORFORGE_APP_NAME_LITERAL       "SensorForge"
+#define SENSORFORGE_APP_NAME_LITERAL       "ExaPan Sensor"
 #define SENSORFORGE_PLATFORM_LITERAL       "Fabric Node"
-#define SENSORFORGE_FABRIC_LITERAL         "SensorForge Fabric"
+#define SENSORFORGE_FABRIC_LITERAL         "ExaPan Sensor Fabric"
 #define SENSORFORGE_CORE_VERSION_LITERAL   "7.1.0"
 
 namespace Branding {

@@ -119,7 +119,7 @@ String webconfigStreamerDashboardHtml(uint8_t activeWebUiSessions)
                 "<strong>Videodatenrate:</strong> <span id='diagVideoKbit'>0</span> kbit/s · RTP/JPEG-Pakete <span id='diagRtpPackets'>0</span><br>"
                 "<strong>RTSP Frame-Sendezeit:</strong> Ø <span id='diagRtspSendAvg'>0</span> ms · max. <span id='diagRtspSendMax'>0</span> ms<br>"
                 "<span class='muted'>Die Datenrate wird im Browser aus den Zählerdifferenzen berechnet; die Firmware erzeugt dafür keinen zusätzlichen Netzwerkverkehr.</span></p>"
-                "<div style='margin:10px 0'><strong>RTSP Live-Latenz / Rückstau</strong><br><span class='muted'>Kein zusätzlicher SensorForge-Framepuffer: angezeigt wird der Transportdruck je TCP-Client. RTCP-Sender-Reports synchronisieren Audio und Video auf eine gemeinsame Zeitreferenz.</span></div>"
+                "<div style='margin:10px 0'><strong>RTSP Live-Latenz / Rückstau</strong><br><span class='muted'>Kein zusätzlicher ExaPan-Sensor-Framepuffer: angezeigt wird der Transportdruck je TCP-Client. RTCP-Sender-Reports synchronisieren Audio und Video auf eine gemeinsame Zeitreferenz.</span></div>"
                 "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px'>"
                 "<div id='diagRtspClient1Card' style='border:1px solid #d7e2e8;border-radius:8px;padding:10px 12px;background:#fbfdfe'><strong>RTSP Client 1</strong><br><span id='diagRtspClient1State'>nicht verbunden</span><br><span class='muted'>Sendezeit <span id='diagRtspClient1Send'>0</span> ms · Last <span id='diagRtspClient1Pressure'>0</span>%<br>Framefolge 1/<span id='diagRtspClient1Divider'>1</span> · ausgelassen <span id='diagRtspClient1Skipped'>0</span><br>RTCP SR Video <span id='diagRtspClient1RtcpV'>0</span> · Audio <span id='diagRtspClient1RtcpA'>0</span></span></div>"
                 "<div id='diagRtspClient2Card' style='border:1px solid #d7e2e8;border-radius:8px;padding:10px 12px;background:#fbfdfe'><strong>RTSP Client 2</strong><br><span id='diagRtspClient2State'>nicht verbunden</span><br><span class='muted'>Sendezeit <span id='diagRtspClient2Send'>0</span> ms · Last <span id='diagRtspClient2Pressure'>0</span>%<br>Framefolge 1/<span id='diagRtspClient2Divider'>1</span> · ausgelassen <span id='diagRtspClient2Skipped'>0</span><br>RTCP SR Video <span id='diagRtspClient2RtcpV'>0</span> · Audio <span id='diagRtspClient2RtcpA'>0</span></span></div>"
@@ -187,12 +187,12 @@ String webconfigStreamerOperatingModeHtml(
 {
     String html;
     String operatingModeInfo =
-        "Hier legst du den zentralen Betriebsmodus von SensorForge fest. Die Aufnahmevarianten arbeiten wie bisher. "
+        "Hier legst du den zentralen Betriebsmodus von ExaPan Sensor fest. Die Aufnahmevarianten arbeiten wie bisher. "
         "Im Netzwerk-Streamer-Modus gehören Kamera und optionales Audio exklusiv dem Streamer; automatische Aufnahme, Power Shooter und normale Aufnahme-Sleep-Automatik bleiben inaktiv. "
         "Im Drone-/Bereitschaftsmodus laufen keine automatischen Aufnahmen oder Bewegungsauswertungen; Cluster und UTC-Capture bleiben bereit. "
         "Ein Wechsel zum oder vom Netzwerk-Streamer wird gespeichert und erst nach einem Neustart wirksam.";
     String streamerSettingsInfo =
-        "Der Netzwerk-Streamer verwendet die bereits vorhandenen Kamera- und Audioeinstellungen von SensorForge. "
+        "Der Netzwerk-Streamer verwendet die bereits vorhandenen Kamera- und Audioeinstellungen von ExaPan Sensor. "
         "Auflösung, Bildrate, JPEG-Qualität und Audioquelle werden deshalb nicht ein zweites Mal hier eingestellt. "
         "Diese Parameter bleiben auf den Kamera- bzw. Audioseiten konfigurierbar.";
 
@@ -211,9 +211,9 @@ String webconfigStreamerOperatingModeHtml(
         ? "Optional WS-Discovery/ONVIF basic integration for NVR software. It reuses the existing RTSP/JPEG stream and /snapshot; no second media pipeline. ONVIF therefore requires RTSP."
         : "Optionale WS-Discovery-/ONVIF-Basisintegration für NVR-Software. Verwendet ausschließlich den bestehenden RTSP/JPEG-Stream und /snapshot; keine zweite Medienpipeline. ONVIF benötigt daher RTSP.";
     const String onvifSecurityNote = onvifUiEnglish
-        ? "When access protection is enabled, ONVIF web services use HTTP Digest with an administrator or streaming user. SensorForge does not claim ONVIF Profile T conformance; the current RTSP stream remains JPEG/MJPEG."
-        : "Bei aktivem Zugriffsschutz verwenden ONVIF-Webservices HTTP Digest mit Administrator- oder Streaming-Benutzer. SensorForge bewirbt keine ONVIF-Profile-T-Konformität; der aktuelle RTSP-Stream bleibt JPEG/MJPEG.";
-    const String rtspOverlayLabel = cfg_camera_overlay_text.length() ? cfg_camera_overlay_text : (cfg_camera_display_name.length() ? cfg_camera_display_name : String("SensorForge"));
+        ? "When access protection is enabled, ONVIF web services use HTTP Digest with an administrator or streaming user. ExaPan Sensor does not claim ONVIF Profile T conformance; the current RTSP stream remains JPEG/MJPEG."
+        : "Bei aktivem Zugriffsschutz verwenden ONVIF-Webservices HTTP Digest mit Administrator- oder Streaming-Benutzer. ExaPan Sensor bewirbt keine ONVIF-Profile-T-Konformität; der aktuelle RTSP-Stream bleibt JPEG/MJPEG.";
+    const String rtspOverlayLabel = cfg_camera_overlay_text.length() ? cfg_camera_overlay_text : (cfg_camera_display_name.length() ? cfg_camera_display_name : String("ExaPan Sensor"));
     const String rtspOverlayFilter = "drawtext=text='" + streamerUiFfmpegDrawtextEscape(rtspOverlayLabel) + "':x=18:y=18:fontsize=24:fontcolor=white:box=1:boxcolor=black@0.55,drawtext=text='%{localtime\\:%d.%m.%Y} %{localtime\\:%H}\\:%{localtime\\:%M}\\:%{localtime\\:%S}':x=18:y=h-th-18:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.55";
     const String streamerFfplayOverlayCommand = "ffplay -rtsp_transport tcp -vf \"" + rtspOverlayFilter + "\" \"" + streamerRtspAuthCommandUrl + "\"";
     const String streamerFfplayCommand = "ffplay -rtsp_transport tcp \"" + streamerRtspAuthCommandUrl + "\"";
@@ -225,10 +225,10 @@ String webconfigStreamerOperatingModeHtml(
 
     String streamerTransportInfo =
         "RTSP ist die bevorzugte Wahl für klassische Video- und Überwachungsprogramme. "
-        "Typische Anwendungen sind VLC, ffmpeg sowie NVR-/Überwachungssysteme wie Frigate oder Shinobi. RTSP wird von normalen Webbrowsern wie Chrome nicht direkt abgespielt; optionales SensorForge-Audio wird über RTSP übertragen.\n\n"
+        "Typische Anwendungen sind VLC, ffmpeg sowie NVR-/Überwachungssysteme wie Frigate oder Shinobi. RTSP wird von normalen Webbrowsern wie Chrome nicht direkt abgespielt; optionales ExaPan-Sensor-Audio wird über RTSP übertragen.\n\n"
         "HTTP-MJPEG ist besonders einfach für Webbrowser, Home Assistant, Dashboards und eigene HTTP-Integrationen. Der Link kann direkt in Chrome/Firefox geöffnet werden und liefert Video ohne Audio. "
         "Es ist unkompliziert einzubinden, aber bei dauerhaftem Betrieb meist weniger effizient als RTSP.\n\n"
-        "Beide Stream-Arten dürfen gleichzeitig aktiviert sein. SensorForge verwendet dafür denselben Kameraframe. "
+        "Beide Stream-Arten dürfen gleichzeitig aktiviert sein. ExaPan Sensor verwendet dafür denselben Kameraframe. "
         "Pro Stream-Art sind aktuell maximal zwei gleichzeitig verbundene Clients vorgesehen; alle Clients teilen denselben Kameraframe.";
     // Board function releases (UI only). A disabled option is not submitted, so
     // the current value is re-sent via a hidden field after the select: the
@@ -295,9 +295,9 @@ String webconfigStreamerOperatingModeHtml(
         "<div style='display:flex;gap:7px;align-items:center;flex-wrap:wrap'><span style='min-width:55px'><strong>VLC</strong></span><code style='flex:1;min-width:240px;overflow-wrap:anywhere'>" + streamerUiHtmlEscape(streamerVlcCommand) + "</code><button type='button' class='button cfgStreamerCopyCmd' data-copy='" + streamerUiHtmlEscape(streamerVlcCommand) + "'>Kopieren</button></div>"
         "<div style='display:flex;gap:7px;align-items:center;flex-wrap:wrap'><span style='min-width:55px'><strong>mpv</strong></span><code style='flex:1;min-width:240px;overflow-wrap:anywhere'>" + streamerUiHtmlEscape(streamerMpvCommand) + "</code><button type='button' class='button cfgStreamerCopyCmd' data-copy='" + streamerUiHtmlEscape(streamerMpvCommand) + "'>Kopieren</button></div>"
         "<div style='display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px'><span style='min-width:110px'><strong>ffplay + Overlay</strong></span><code style='flex:1;min-width:240px;overflow-wrap:anywhere'>" + streamerUiHtmlEscape(streamerFfplayOverlayCommand) + "</code><button type='button' class='button cfgStreamerCopyCmd' data-copy='" + streamerUiHtmlEscape(streamerFfplayOverlayCommand) + "'>Kopieren</button></div>"
-        "<div class='muted' style='margin-top:6px'>Das RTSP-Overlay wird ausschließlich vom Player-PC erzeugt (ffplay/FFmpeg drawtext); SensorForge verändert oder rekodiert keine JPEG-Frames.</div>"
+        "<div class='muted' style='margin-top:6px'>Das RTSP-Overlay wird ausschließlich vom Player-PC erzeugt (ffplay/FFmpeg drawtext); ExaPan Sensor verändert oder rekodiert keine JPEG-Frames.</div>"
         "</div>"
-        "<div class='muted' style='margin-top:7px'>SensorForge überträgt RTSP als RTP über TCP. Bei ffplay und mpv wird TCP deshalb ausdrücklich vorgegeben. VLC wird mit der normalen RTSP-Adresse gestartet, da nicht jede VLC-Version dieselbe TCP-Kommandozeilenoption unterstützt.</div>"
+        "<div class='muted' style='margin-top:7px'>ExaPan Sensor überträgt RTSP als RTP über TCP. Bei ffplay und mpv wird TCP deshalb ausdrücklich vorgegeben. VLC wird mit der normalen RTSP-Adresse gestartet, da nicht jede VLC-Version dieselbe TCP-Kommandozeilenoption unterstützt.</div>"
         + String(cfg_web_auth_enabled ? "<div class='muted' style='margin-top:6px'><strong>Zugriffsschutz aktiv:</strong> RTSP akzeptiert Administrator- und Streaming-Benutzer. In den Terminalbeispielen BENUTZER und PASSWORT ersetzen.</div>" : "") +
         "</div>"
         "</div>"
@@ -329,7 +329,7 @@ String webconfigStreamerOperatingModeHtml(
         "</div>"
         "<div style='margin:12px 0;padding:12px 14px;border:1px solid #b8cddd;border-radius:9px;background:#f7fbfd'>"
         "<div style='display:flex;align-items:center;gap:6px;flex-wrap:wrap'><strong>Home Assistant</strong>" +
-        streamerUiInfoButton("Home Assistant", "Getesteter SensorForge-Weg: In Home Assistant die Integration MJPEG IP Camera verwenden. Der HTTP-MJPEG-Stream liefert das Livebild, /snapshot das Standbild. Die Generic-Camera-RTSP-Variante ist für den SensorForge-MJPEG-RTSP-Stream nicht der empfohlene Weg. Läuft Home Assistant in Docker und kann .local nicht auflösen, verwende die angezeigte IP-Adresse. Bei aktivem Zugriffsschutz einen Administrator- oder Streaming-Benutzer eintragen.") +
+        streamerUiInfoButton("Home Assistant", "Getesteter ExaPan-Sensor-Weg: In Home Assistant die Integration MJPEG IP Camera verwenden. Der HTTP-MJPEG-Stream liefert das Livebild, /snapshot das Standbild. Die Generic-Camera-RTSP-Variante ist für den ExaPan-Sensor-MJPEG-RTSP-Stream nicht der empfohlene Weg. Läuft Home Assistant in Docker und kann .local nicht auflösen, verwende die angezeigte IP-Adresse. Bei aktivem Zugriffsschutz einen Administrator- oder Streaming-Benutzer eintragen.") +
         "</div>"
         "<div class='muted' style='margin-top:5px'>Integration: <strong>MJPEG IP Camera</strong></div>"
         "<div style='margin-top:8px'><strong>MJPEG URL:</strong> <code>" + streamerUiHtmlEscape(homeAssistantMjpegUrl) + "</code></div>"
@@ -340,7 +340,7 @@ String webconfigStreamerOperatingModeHtml(
         "<p><strong>Audio:</strong> " + streamerUiHtmlEscape(streamerAudioStatus()) + "</p>"
         "<div id='cfgStreamerStress' style='margin:14px 0 10px;padding:12px;border:1px solid #d6e1e8;border-radius:9px;background:#fff'>"
         "<div><strong>Streamer-Stresstest / Leistungsanalyse</strong></div>"
-        "<div class='muted' style='margin-top:5px'>Manueller Messmodus für Stromaufnahme und Temperatur. Die Tests verwenden reale SensorForge-Pfade und verändern keine gespeicherten Einstellungen. Thermal Guard und dynamisches FPS-Throttling bleiben aktiv.</div>"
+        "<div class='muted' style='margin-top:5px'>Manueller Messmodus für Stromaufnahme und Temperatur. Die Tests verwenden reale ExaPan-Sensor-Pfade und verändern keine gespeicherten Einstellungen. Thermal Guard und dynamisches FPS-Throttling bleiben aktiv.</div>"
         "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px'><label>Dauer <select id='cfgStressSeconds'><option value='30'>30 s</option><option value='60' selected>60 s</option><option value='120'>120 s</option></select></label>"
         "<button type='button' class='button' id='cfgStressCamera'>Kamera/JPEG</button>"
         "<button type='button' class='button' id='cfgStressHttp'" + String(cfg_web_auth_enabled ? " disabled title='Bei aktivem Zugriffsschutz nicht über das versteckte Testbild startbar'" : "") + ">HTTP-MJPEG</button>"

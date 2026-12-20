@@ -1138,7 +1138,7 @@ static void rtspReply(RtspClientSlot &slot, int code, const char *reason, const 
     String response = "RTSP/1.0 " + String(code) + " " + reason + "\r\n";
     if (cseq.length())
         response += "CSeq: " + cseq + "\r\n";
-    response += "Server: SensorForge/7.1.0\r\n";
+    response += "Server: ExaPan-Sensor/7.1.0\r\n";
     if (slot.session)
         response += "Session: " + String(slot.session, HEX) + "\r\n";
     response += extra;
@@ -1161,7 +1161,7 @@ static String makeSdp()
     sdp.reserve(512);
     sdp += "v=0\r\n";
     sdp += "o=- 0 0 IN IP4 0.0.0.0\r\n";
-    sdp += "s=SensorForge Network Streamer\r\n";
+    sdp += "s=ExaPan Sensor Network Streamer\r\n";
     sdp += "t=0 0\r\n";
     sdp += "c=IN IP4 " + activeNetworkIp().toString() + "\r\n";
     sdp += "a=control:*\r\n";
@@ -1220,7 +1220,7 @@ static void handleRtspRequest(uint8_t slotIndex, const String &request)
             logWrite("RTSP authentication required | client=" + String((unsigned)slotIndex + 1U) +
                      " | method=" + method);
             rtspReply(slot, 401, "Unauthorized", cseq,
-                      "WWW-Authenticate: Basic realm=\"SensorForge\"\r\n");
+                      "WWW-Authenticate: Basic realm=\"ExaPan Sensor\"\r\n");
             return;
         }
     }
@@ -1432,7 +1432,7 @@ static void serviceRtspControl()
         if (slotIndex < 0) {
             writeText(incoming,
                 "RTSP/1.0 453 Not Enough Bandwidth\r\n"
-                "Server: SensorForge/7.1.0\r\n"
+                "Server: ExaPan-Sensor/7.1.0\r\n"
                 "X-SensorForge-Limit: 2 RTSP clients\r\n\r\n");
             incoming.stop();
         } else {
@@ -2232,7 +2232,7 @@ static void serviceHttpControl()
                 "HTTP/1.1 503 Service Unavailable\r\n"
                 "Connection: close\r\n"
                 "Content-Type: text/plain; charset=utf-8\r\n\r\n"
-                "SensorForge HTTP-MJPEG: maximum of two viewers reached.\n");
+                "ExaPan Sensor HTTP-MJPEG: maximum of two viewers reached.\n");
             incoming.stop();
         } else {
             HttpClientSlot &slot = httpClients[slotIndex];
@@ -2265,7 +2265,7 @@ static void serviceHttpControl()
                     if (role == SENSORFORGE_ACCESS_NONE) {
                         writeText(slot.client,
                             "HTTP/1.1 401 Unauthorized\r\n"
-                            "WWW-Authenticate: Basic realm=\"SensorForge\"\r\n"
+                            "WWW-Authenticate: Basic realm=\"ExaPan Sensor\"\r\n"
                             "Connection: close\r\n"
                             "Content-Length: 0\r\n\r\n");
                         closeHttpClientSlot(i);
@@ -2286,7 +2286,7 @@ static void serviceHttpControl()
                         "HTTP/1.1 403 Forbidden\r\n"
                         "Connection: close\r\n"
                         "Content-Type: text/plain; charset=utf-8\r\n\r\n"
-                        "SensorForge DEMO: daily streaming limit reached.\n");
+                        "ExaPan Sensor DEMO: daily streaming limit reached.\n");
                     logWrite(
                         "HTTP-MJPEG stream rejected | reason=DEMO streaming limit"
                     );
@@ -2363,7 +2363,7 @@ static void handleHttpViewer()
 
     const String title = cfg_camera_display_name.length()
         ? cfg_camera_display_name
-        : String("SensorForge");
+        : String("ExaPan Sensor");
     const String overlay = cfg_camera_overlay_text.length()
         ? cfg_camera_overlay_text
         : title;

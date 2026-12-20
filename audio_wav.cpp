@@ -158,7 +158,7 @@ bool audioWavRecordTest(
         freeBytes <= reserveBytes ||
         freeBytes - reserveBytes < requiredBytes
     ) {
-        error = "not enough free SD space above SensorForge reserve";
+        error = "not enough free SD space above ExaPan Sensor reserve";
         return false;
     }
 

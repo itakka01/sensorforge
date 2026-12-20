@@ -498,7 +498,7 @@ static inline int16_t boardWifiTxPowerNormalizeUpX10(int16_t requestedX10)
 static_assert(BOARD_WIFI_TX_POWER_DEFAULT_X10 <= BOARD_WIFI_TX_POWER_MAX_X10,
               "board TX-power default above board maximum");
 static_assert(BOARD_WIFI_TX_POWER_MAX_X10 >= SENSORFORGE_WIFI_TX_POWER_SAFE_MIN_X10,
-              "board TX-power maximum below the SensorForge safety floor");
+              "board TX-power maximum below the ExaPan Sensor safety floor");
 
 static inline bool boardWifiTxPowerCappedX10(int16_t valueX10)
 {

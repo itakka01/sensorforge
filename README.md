@@ -1,4 +1,7 @@
-# SensorForge
+# ExaPan Sensor (früher SensorForge)
+
+Sichtbarer Produktname seit v88-beta193: **ExaPan Sensor**. Interne Kennungen, Dateinamen, Ordner und Repo heißen weiter `sensorforge`/`SENSORFORGE` (siehe CHANGELOG beta193).
+
 ## ESP32-S3 Camera/Sensor Firmware mit Critical Safety Fixes
 
 **Current development worktree:** `v87-beta126 + Safety Fixes V3` (2026-10-16)

@@ -1217,7 +1217,7 @@ static bool locateFatVolumeStart(
             if (type == 0xEE) {
                 free(sector);
                 error =
-                    "GPT partition layout is not supported by SensorForge SD Format";
+                    "GPT partition layout is not supported by ExaPan Sensor SD Format";
                 return false;
             }
 
@@ -1563,7 +1563,7 @@ static bool formatFatDrive(
     }
 
     Serial.printf(
-        "SensorForge SD format: FAT32 allocation unit %lu bytes verified\n",
+        "ExaPan Sensor SD format: FAT32 allocation unit %lu bytes verified\n",
         (unsigned long)clusterBytes
     );
 
@@ -1843,7 +1843,7 @@ static void startSecureEraseCardJob()
     sdSecureEraseNote =
         "erase command not started: " + error;
     Serial.println(
-        "SensorForge SD secure erase: " +
+        "ExaPan Sensor SD secure erase: " +
         sdSecureEraseNote
     );
 
@@ -1960,7 +1960,7 @@ static SdMaintenanceResult beginSecureEraseJob()
     sdSecureStartMs = millis();
 
     Serial.println(
-        "SensorForge SD maintenance: SECURE ERASE start"
+        "ExaPan Sensor SD maintenance: SECURE ERASE start"
     );
 
     startSecureEraseCardJob();
@@ -2003,7 +2003,7 @@ static void processSecureEraseCardStep()
                 String((unsigned long)(sdSecureOverwrittenBytes / 1048576ULL)) +
                 " MB: " + stepError;
             Serial.println(
-                "SensorForge SD secure erase: " +
+                "ExaPan Sensor SD secure erase: " +
                 sdSecureEraseNote
             );
         } else if (!sdSecureAborted) {
@@ -2015,7 +2015,7 @@ static void processSecureEraseCardStep()
                     verifyError
                 );
             Serial.printf(
-                "SensorForge SD secure erase command: %llu bytes in %lu s, %s\n",
+                "ExaPan Sensor SD secure erase command: %llu bytes in %lu s, %s\n",
                 (unsigned long long)sdSecureOverwrittenBytes,
                 (unsigned long)seconds,
                 sdSecureEraseVerified ? "verified" : verifyError.c_str()
@@ -2036,7 +2036,7 @@ static void processSecureEraseCardStep()
 
         if (sdSecureAborted) {
             Serial.printf(
-                "SensorForge SD secure erase aborted at %llu bytes\n",
+                "ExaPan Sensor SD secure erase aborted at %llu bytes\n",
                 (unsigned long long)sdSecureOverwrittenBytes
             );
             sdSecureMethodText = "erase (aborted)";
@@ -2077,7 +2077,7 @@ static void processSecureEraseCardStep()
         sdSecureAborted ? "overwrite (aborted)" : "overwrite";
 
     Serial.printf(
-        "SensorForge SD secure overwrite: %llu / %llu bytes in %lu s%s\n",
+        "ExaPan Sensor SD secure overwrite: %llu / %llu bytes in %lu s%s\n",
         (unsigned long long)sdSecureOverwrittenBytes,
         (unsigned long long)sdSecureTargetBytes,
         (unsigned long)seconds,
@@ -2140,7 +2140,7 @@ static void processSecureEraseJob()
             sdSecureLastError =
                 formatError;
             Serial.println(
-                "SensorForge SD secure format failed: " +
+                "ExaPan Sensor SD secure format failed: " +
                 formatError
             );
         }
@@ -2168,17 +2168,17 @@ static void processSecureEraseJob()
 
             if (!restoreOk) {
                 Serial.println(
-                    "SensorForge SD config restore FAILED: " +
+                    "ExaPan Sensor SD config restore FAILED: " +
                     restoreError
                 );
             } else {
                 Serial.println(
-                    "SensorForge SD config restored from internal flash"
+                    "ExaPan Sensor SD config restored from internal flash"
                 );
             }
         } else {
             Serial.println(
-                "SensorForge SD config intentionally not restored | policy=internal-only"
+                "ExaPan Sensor SD config intentionally not restored | policy=internal-only"
             );
         }
 
@@ -2327,7 +2327,7 @@ static SdMaintenanceResult performSdMaintenance(
     if (mode == SD_MAINT_WIPE) {
 
         Serial.println(
-            "SensorForge SD maintenance: WIPE start"
+            "ExaPan Sensor SD maintenance: WIPE start"
         );
 
         operationOk =
@@ -2336,7 +2336,7 @@ static SdMaintenanceResult performSdMaintenance(
     } else if (mode == SD_MAINT_FORMAT) {
 
         Serial.println(
-            "SensorForge SD maintenance: FORMAT start"
+            "ExaPan Sensor SD maintenance: FORMAT start"
         );
 
         // A card without a readable filesystem (new card, or one left
@@ -2360,7 +2360,7 @@ static SdMaintenanceResult performSdMaintenance(
     } else {
 
         Serial.println(
-            "SensorForge SD maintenance: SECURE ERASE start"
+            "ExaPan Sensor SD maintenance: SECURE ERASE start"
         );
 
         bool wipeOk =
@@ -2378,13 +2378,13 @@ static SdMaintenanceResult performSdMaintenance(
             );
 
         Serial.printf(
-            "SensorForge SD secure overwrite: %llu bytes\n",
+            "ExaPan Sensor SD secure overwrite: %llu bytes\n",
             (unsigned long long)overwrittenBytes
         );
 
         if (!overwriteOk) {
             Serial.println(
-                "SensorForge SD secure overwrite warning: " +
+                "ExaPan Sensor SD secure overwrite warning: " +
                 overwriteError
             );
         }
@@ -2398,7 +2398,7 @@ static SdMaintenanceResult performSdMaintenance(
 
         if (!formatOk) {
             Serial.println(
-                "SensorForge SD secure format failed: " +
+                "ExaPan Sensor SD secure format failed: " +
                 formatError
             );
         }
@@ -2414,7 +2414,7 @@ static SdMaintenanceResult performSdMaintenance(
         error.length()
     ) {
         Serial.println(
-            "SensorForge SD maintenance warning: " +
+            "ExaPan Sensor SD maintenance warning: " +
             error
         );
     }
@@ -2433,17 +2433,17 @@ static SdMaintenanceResult performSdMaintenance(
 
         if (!restoreOk) {
             Serial.println(
-                "SensorForge SD config restore FAILED: " +
+                "ExaPan Sensor SD config restore FAILED: " +
                 restoreError
             );
         } else {
             Serial.println(
-                "SensorForge SD config restored from internal flash"
+                "ExaPan Sensor SD config restored from internal flash"
             );
         }
     } else {
         Serial.println(
-            "SensorForge SD config intentionally not restored | policy=internal-only"
+            "ExaPan Sensor SD config intentionally not restored | policy=internal-only"
         );
     }
 
@@ -2691,8 +2691,8 @@ static String sdMaintenancePage(
 
     String encryptionInfo =
         de
-        ? "Wenn aktiviert, werden neue AVI/MKV-Aufnahmen und die System-Logdatei gerätegebunden verschlüsselt. WebPlayer, Downloads und Log Viewer entschlüsseln automatisch. Bereits vorhandene Video-Dateien bleiben unverändert lesbar. Eine vorhandene Klartext-Logdatei wird beim Wechsel auf Verschlüsselung in das geschützte SFLOG1-Format migriert. Beim ersten Aktivieren richtet SensorForge einmalig einen Hardware-Schlüssel in einem freien ESP32-S3-eFuse-Keyblock ein. Dieser Schlüssel gehört dauerhaft zu diesem Board."
-        : "When enabled, new AVI/MKV recordings and the system log are encrypted and bound to this device. WebPlayer, downloads and Log Viewer decrypt transparently. Existing video files remain readable unchanged. A plaintext log is migrated to protected SFLOG1 when encryption is enabled. On first activation SensorForge provisions a hardware key once in a free ESP32-S3 eFuse key block; that key permanently belongs to this board.";
+        ? "Wenn aktiviert, werden neue AVI/MKV-Aufnahmen und die System-Logdatei gerätegebunden verschlüsselt. WebPlayer, Downloads und Log Viewer entschlüsseln automatisch. Bereits vorhandene Video-Dateien bleiben unverändert lesbar. Eine vorhandene Klartext-Logdatei wird beim Wechsel auf Verschlüsselung in das geschützte SFLOG1-Format migriert. Beim ersten Aktivieren richtet ExaPan Sensor einmalig einen Hardware-Schlüssel in einem freien ESP32-S3-eFuse-Keyblock ein. Dieser Schlüssel gehört dauerhaft zu diesem Board."
+        : "When enabled, new AVI/MKV recordings and the system log are encrypted and bound to this device. WebPlayer, downloads and Log Viewer decrypt transparently. Existing video files remain readable unchanged. A plaintext log is migrated to protected SFLOG1 when encryption is enabled. On first activation ExaPan Sensor provisions a hardware key once in a free ESP32-S3 eFuse key block; that key permanently belongs to this board.";
 
     html +=
         "<section id='encryption' class='settings-section'>"
@@ -2784,8 +2784,8 @@ static String sdMaintenancePage(
 
     String benchmarkInfo =
         de
-        ? "Der SD Benchmark prüft die Speicherkarte und den kompletten SensorForge-Schreibpfad auf Geschwindigkeit, Verzögerungen und Datenfehler. Dazu werden mehrere temporäre Testdateien geschrieben, gelesen und verifiziert. Auch der verschlüsselte Recording-Pfad und die verfügbaren SD-Bustakte werden geprüft. Vorhandene Aufnahmen werden nicht verändert und die Karte wird nicht formatiert. Auf langsamen Karten kann der Test mehrere Minuten dauern."
-        : "The SD benchmark checks the card and the complete SensorForge storage path for speed, latency and data errors. It writes, reads and verifies several temporary test files, including the encrypted recording path and available SD bus clocks. Existing recordings are not modified and the card is not formatted. The test may take several minutes on slow cards.";
+        ? "Der SD Benchmark prüft die Speicherkarte und den kompletten ExaPan-Sensor-Schreibpfad auf Geschwindigkeit, Verzögerungen und Datenfehler. Dazu werden mehrere temporäre Testdateien geschrieben, gelesen und verifiziert. Auch der verschlüsselte Recording-Pfad und die verfügbaren SD-Bustakte werden geprüft. Vorhandene Aufnahmen werden nicht verändert und die Karte wird nicht formatiert. Auf langsamen Karten kann der Test mehrere Minuten dauern."
+        : "The SD benchmark checks the card and the complete ExaPan Sensor storage path for speed, latency and data errors. It writes, reads and verifies several temporary test files, including the encrypted recording path and available SD bus clocks. Existing recordings are not modified and the card is not formatted. The test may take several minutes on slow cards.";
 
     html +=
         "<section id='benchmark' class='settings-section'>"
@@ -2840,8 +2840,8 @@ static String sdMaintenancePage(
                 "<span class='muted'>" +
                 String(
                     de
-                    ? "Die SD-Karte ist für den normalen SensorForge-Betrieb gut geeignet. Keine Maßnahme erforderlich."
-                    : "The SD card is suitable for normal SensorForge operation. No action is required."
+                    ? "Die SD-Karte ist für den normalen ExaPan-Sensor-Betrieb gut geeignet. Keine Maßnahme erforderlich."
+                    : "The SD card is suitable for normal ExaPan Sensor operation. No action is required."
                 ) +
                 "</span>";
         } else if (rating == SD_BENCH_RATING_ORANGE) {
@@ -2885,8 +2885,8 @@ static String sdMaintenancePage(
                 " KiB. " +
                 String(
                     de
-                    ? "SensorForge empfiehlt 32 KiB. SD Format erzeugt diese Geometrie; dabei werden alle SD-Daten gelöscht. Danach den Benchmark erneut ausführen."
-                    : "SensorForge recommends 32 KiB. SD Format creates this geometry; all SD data will be erased. Rerun the benchmark afterwards."
+                    ? "ExaPan Sensor empfiehlt 32 KiB. SD Format erzeugt diese Geometrie; dabei werden alle SD-Daten gelöscht. Danach den Benchmark erneut ausführen."
+                    : "ExaPan Sensor recommends 32 KiB. SD Format creates this geometry; all SD data will be erased. Rerun the benchmark afterwards."
                 ) +
                 "</span><a class='button' href='#format' style='margin-top:10px'>" +
                 String(de ? "ZU SD FORMAT" : "GO TO SD FORMAT") +
@@ -3020,13 +3020,13 @@ static String sdMaintenancePage(
 
     String formatInfo =
         de
-        ? "Erzeugt das FAT-Dateisystem als FAT32 mit 32-KiB-Clustern neu. Alte Daten können trotz Formatierung forensisch teilweise rekonstruierbar bleiben. Nach erfolgreicher Formatierung wird SensorForge automatisch neu gestartet."
-        : "Recreates the FAT filesystem as FAT32 with 32 KiB clusters. Old data may still be partially recoverable after formatting. SensorForge restarts automatically after a successful format.";
+        ? "Erzeugt das FAT-Dateisystem als FAT32 mit 32-KiB-Clustern neu. Alte Daten können trotz Formatierung forensisch teilweise rekonstruierbar bleiben. Nach erfolgreicher Formatierung wird ExaPan Sensor automatisch neu gestartet."
+        : "Recreates the FAT filesystem as FAT32 with 32 KiB clusters. Old data may still be partially recoverable after formatting. ExaPan Sensor restarts automatically after a successful format.";
 
     String secureEraseInfo =
         de
-        ? "Löscht die ganze SD-Karte mit dem eigenen Löschbefehl der Karte (meist Sekunden bis wenige Minuten) und prüft das an Markierungssektoren. Unterstützt die Karte das nicht, werden alle Sektoren mit Nullen überschrieben: zuerst jeder achte Block, damit größere Dateien schnell unbrauchbar sind, dann der Rest. Danach wird neu formatiert. Der Fortschritt wird live angezeigt. Ein Abbruch stoppt nur das weitere Löschen; die Formatierung wird danach trotzdem ausgeführt. Nach erfolgreichem Abschluss wird SensorForge automatisch neu gestartet.\n\nWichtig: Wegen Wear-Leveling und internen Reserveblöcken einer SD-Karte ist keine forensische Garantie für physisch nicht mehr auslesbare NAND-Zellen möglich."
-        : "Erases the whole SD card with the card's own erase command (usually seconds to a few minutes) and checks this on marker sectors. If the card does not support it, all sectors are overwritten with zeros: first every eighth block so larger files become unusable quickly, then the rest. The card is reformatted afterwards. Progress is shown live. Aborting only stops further erasing; formatting still follows. SensorForge restarts automatically after successful completion.\n\nImportant: Wear levelling and reserved internal blocks mean that no forensic guarantee can be made that every physical NAND cell is no longer readable.";
+        ? "Löscht die ganze SD-Karte mit dem eigenen Löschbefehl der Karte (meist Sekunden bis wenige Minuten) und prüft das an Markierungssektoren. Unterstützt die Karte das nicht, werden alle Sektoren mit Nullen überschrieben: zuerst jeder achte Block, damit größere Dateien schnell unbrauchbar sind, dann der Rest. Danach wird neu formatiert. Der Fortschritt wird live angezeigt. Ein Abbruch stoppt nur das weitere Löschen; die Formatierung wird danach trotzdem ausgeführt. Nach erfolgreichem Abschluss wird ExaPan Sensor automatisch neu gestartet.\n\nWichtig: Wegen Wear-Leveling und internen Reserveblöcken einer SD-Karte ist keine forensische Garantie für physisch nicht mehr auslesbare NAND-Zellen möglich."
+        : "Erases the whole SD card with the card's own erase command (usually seconds to a few minutes) and checks this on marker sectors. If the card does not support it, all sectors are overwritten with zeros: first every eighth block so larger files become unusable quickly, then the rest. The card is reformatted afterwards. Progress is shown live. Aborting only stops further erasing; formatting still follows. ExaPan Sensor restarts automatically after successful completion.\n\nImportant: Wear levelling and reserved internal blocks mean that no forensic guarantee can be made that every physical NAND cell is no longer readable.";
 
     html +=
         "<section class='settings-section'>"
@@ -3080,12 +3080,12 @@ static String sdMaintenancePage(
         String(
 #if defined(STORAGE_SPI)
             de
-            ? "Nicht-destruktive Notfallfunktion für eine SD-Karte, die nicht mehr korrekt erkannt oder gemountet wird. SensorForge prüft Controller und Sektor 0 nur lesend und versucht anschließend, das Dateisystem über den robusten Mount-/Retry-Pfad mit mehreren SPI-Takten wieder einzubinden. Es wird weder formatiert noch gewiped. Bei einer bereits betriebsbereiten Karte wird nur bestätigt, dass keine Recovery erforderlich ist."
-            : "Non-destructive emergency function for an SD card that is no longer detected or mounted correctly. SensorForge checks the controller and sector 0 read-only and then retries the filesystem mount through the robust mount/retry path at multiple SPI clocks. No format or wipe is performed. If the card is already operational, the function only confirms that recovery is not required."
+            ? "Nicht-destruktive Notfallfunktion für eine SD-Karte, die nicht mehr korrekt erkannt oder gemountet wird. ExaPan Sensor prüft Controller und Sektor 0 nur lesend und versucht anschließend, das Dateisystem über den robusten Mount-/Retry-Pfad mit mehreren SPI-Takten wieder einzubinden. Es wird weder formatiert noch gewiped. Bei einer bereits betriebsbereiten Karte wird nur bestätigt, dass keine Recovery erforderlich ist."
+            : "Non-destructive emergency function for an SD card that is no longer detected or mounted correctly. ExaPan Sensor checks the controller and sector 0 read-only and then retries the filesystem mount through the robust mount/retry path at multiple SPI clocks. No format or wipe is performed. If the card is already operational, the function only confirms that recovery is not required."
 #else
             de
-            ? "Nicht-destruktive Notfallfunktion für eine SD-Karte, die nicht mehr korrekt erkannt oder gemountet wird. SensorForge versucht, das Dateisystem über den normalen robusten Recovery-Pfad wieder einzubinden. Es wird weder formatiert noch gewiped. Nach erfolgreichem Mount kann die bestehende Recovery unvollständige temporäre Aufnahmedateien bereinigen."
-            : "Non-destructive emergency function for an SD card that is no longer detected or mounted correctly. SensorForge retries the filesystem through the normal robust recovery path. No format or wipe is performed. After a successful mount, the existing recovery may clean up incomplete temporary recording files."
+            ? "Nicht-destruktive Notfallfunktion für eine SD-Karte, die nicht mehr korrekt erkannt oder gemountet wird. ExaPan Sensor versucht, das Dateisystem über den normalen robusten Recovery-Pfad wieder einzubinden. Es wird weder formatiert noch gewiped. Nach erfolgreichem Mount kann die bestehende Recovery unvollständige temporäre Aufnahmedateien bereinigen."
+            : "Non-destructive emergency function for an SD card that is no longer detected or mounted correctly. ExaPan Sensor retries the filesystem through the normal robust recovery path. No format or wipe is performed. After a successful mount, the existing recovery may clean up incomplete temporary recording files."
 #endif
         );
 
@@ -3279,14 +3279,14 @@ static String sdMaintenancePage(
                 "pill.textContent='SD BENCHMARK';"
                 "if(icon){icon.textContent='●';icon.style.color='var(--danger)';}"
                 "title.textContent='" + String(de ? "SD Benchmark läuft" : "SD benchmark in progress") + "';"
-                "text.textContent='" + String(de ? "SensorForge prüft die SD-Karte und den kompletten Speicherpfad." : "SensorForge is checking the SD card and the complete storage path.") + "';"
+                "text.textContent='" + String(de ? "ExaPan Sensor prüft die SD-Karte und den kompletten Speicherpfad." : "ExaPan Sensor is checking the SD card and the complete storage path.") + "';"
                 "note.textContent='" + String(de ? "Bitte diese Seite geöffnet lassen und SD-Karte sowie Stromversorgung nicht unterbrechen." : "Keep this page open and do not interrupt the SD card or power supply.") + "';"
                 "if(metrics)metrics.textContent='" + String(de ? "Mehrere verifizierte Testläufe werden ausgeführt …" : "Running multiple verified test passes …") + "';"
                 "sdSetBenchmarkDot();"
             "}else if(kind==='format'){"
                 "pill.textContent='FORMAT';"
                 "title.textContent='SD-Karte wird formatiert';"
-                "text.textContent='Das FAT-Dateisystem wird jetzt neu aufgebaut. Nach erfolgreichem Abschluss startet SensorForge automatisch neu.';"
+                "text.textContent='Das FAT-Dateisystem wird jetzt neu aufgebaut. Nach erfolgreichem Abschluss startet ExaPan Sensor automatisch neu.';"
                 "note.textContent='Bitte warten. Stromversorgung und SD-Karte jetzt nicht unterbrechen.';"
                 "if(metrics)metrics.textContent='Formatierung läuft …';"
                 "sdSetIndeterminate(true);"
@@ -3294,7 +3294,7 @@ static String sdMaintenancePage(
                 "pill.textContent='SECURE ERASE';"
                 "title.textContent='Secure Erase wird vorbereitet';"
                 "text.textContent='Die ganze SD-Karte wird mit ihrem eigenen Löschbefehl gelöscht; nur wenn das nicht greift, wird sie mit Nullen überschrieben.';"
-                "note.textContent='Danach wird die SD-Karte automatisch formatiert und SensorForge neu gestartet.';"
+                "note.textContent='Danach wird die SD-Karte automatisch formatiert und ExaPan Sensor neu gestartet.';"
                 "if(metrics)metrics.textContent='Löschbereich wird ermittelt …';"
                 "sdSetIndeterminate(false);"
                 "var fill=document.getElementById('sdBusyProgressFill');if(fill)fill.style.width='0%';"
@@ -3333,8 +3333,8 @@ static String sdMaintenancePage(
                 "if(abort)abort.hidden=true;"
             "}else if(s.stage==='restore'){"
                 "title.textContent=s.hadSdConfig?'Konfiguration wird wiederhergestellt':'Config-Policy wird abgeschlossen';"
-                "text.textContent=s.hadSdConfig?'Die geschützte SensorForge-Konfiguration wird wiederhergestellt und geprüft.':'Die SensorForge-Konfiguration bleibt im bisherigen Modus erhalten.';"
-                "note.textContent='SensorForge startet danach automatisch neu.';"
+                "text.textContent=s.hadSdConfig?'Die geschützte ExaPan-Sensor-Konfiguration wird wiederhergestellt und geprüft.':'Die ExaPan-Sensor-Konfiguration bleibt im bisherigen Modus erhalten.';"
+                "note.textContent='ExaPan Sensor startet danach automatisch neu.';"
                 "if(abort)abort.hidden=true;"
             "}"
         "}"
@@ -3963,7 +3963,7 @@ static const char *sdBenchmarkBoardName()
 #elif defined(BOARD_DIYMORE_S3CAM)
     return "diymore ESP32-S3 CAM (OV5640)";
 #else
-    return "Unknown SensorForge board";
+    return "Unknown ExaPan Sensor board";
 #endif
 }
 
@@ -5616,7 +5616,7 @@ static void handleSDBench()
     report.reserve(12288);
 
     report +=
-        "SensorForge extended SD diagnostics\n";
+        "ExaPan Sensor extended SD diagnostics\n";
     report +=
         "board: " +
         String(sdBenchmarkBoardName()) +

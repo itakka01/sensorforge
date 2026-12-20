@@ -986,7 +986,7 @@ static void bootloopProtectionEnterSleep(
         (unsigned)backoffLevel
     );
     Serial.println(
-        "After the timer wake SensorForge will make one new normal boot attempt."
+        "After the timer wake ExaPan Sensor will make one new normal boot attempt."
     );
     Serial.println(
         "Set bootloop_protection=0 to disable this protection if required."
@@ -5330,7 +5330,7 @@ bool sdManualReadOnlyRecovery(
 
 
     report +=
-        "SensorForge manual SD recovery\n"
+        "ExaPan Sensor manual SD recovery\n"
         "Mode: non-destructive / no format / no wipe / no raw writes\n\n";
 
 
@@ -10402,7 +10402,7 @@ bool recordingLoadTestStart(
             safetyMarginBytes
     ) {
         error =
-            "not enough disposable SD space above the SensorForge reserve for the recording load test";
+            "not enough disposable SD space above the ExaPan Sensor reserve for the recording load test";
         return false;
     }
 
@@ -15174,7 +15174,7 @@ void startWebConfig()
         String apSsid = cfg_hostname;
 
         if (apSsid.length() == 0) {
-            apSsid = "sensorforge";
+            apSsid = "exapan-sensor";
         }
 
         // IEEE 802.11 SSIDs are limited to 32 bytes. cfg_hostname is ASCII in

@@ -199,7 +199,7 @@ static void handleLogRaw()
             : logPath;
 
         if (!downloadName.length())
-            downloadName = "sensorforge.log";
+            downloadName = "exapan_sensor.log";
 
         downloadName.replace("\"", "_");
         downloadName.replace("\r", "_");
@@ -584,7 +584,7 @@ static void handleLog()
     html +=
         "<div class='page-title'><div>"
         "<h2>Log Viewer</h2>"
-        "<p>SensorForge System- und Ereignisprotokoll</p>"
+        "<p>ExaPan Sensor System- und Ereignisprotokoll</p>"
         "</div></div>";
 
     if (justCleared) {

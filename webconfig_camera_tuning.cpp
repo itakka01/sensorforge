@@ -259,7 +259,7 @@ void handleCameraTuningPage()
 
     String html = g_header();
     html.reserve(9000);
-    String host = cfg_hostname.length() ? cfg_hostname : String("SensorForge");
+    String host = cfg_hostname.length() ? cfg_hostname : String("ExaPan Sensor");
     host.replace("&", "&amp;");
     host.replace("<", "&lt;");
     host.replace(">", "&gt;");

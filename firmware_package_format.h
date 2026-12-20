@@ -78,7 +78,7 @@ inline bool parseHeader(const uint8_t *h, size_t length, Header &out, const char
     if (memcmp(h, kMagic, sizeof(kMagic)) != 0) {
         error = memcmp(h, "SFWPKG1", 7) == 0
             ? "old package format 1 - sign again with the current sensorforge_firmware_sign.py"
-            : "not a SensorForge signed firmware package";
+            : "not a ExaPan Sensor signed firmware package";
         return false;
     }
     if (h[8] != kFormat) { error = "unsupported firmware package version"; return false; }

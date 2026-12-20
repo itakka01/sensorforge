@@ -186,7 +186,7 @@ static void handleTimeCsv()
             String((unsigned long)r->rejectedSeries) + "\n";
     }
     g_server->sendHeader("Cache-Control", "no-store");
-    g_server->sendHeader("Content-Disposition", "attachment; filename=sensorforge_cluster_time.csv");
+    g_server->sendHeader("Content-Disposition", "attachment; filename=exapan_sensor_cluster_time.csv");
     g_server->send(200, "text/csv; charset=utf-8", csv);
 }
 

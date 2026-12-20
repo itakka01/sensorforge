@@ -66,7 +66,7 @@ bool sha256Hex(const String &data, char hex[65]) {
 
 String noticeHeader() {
     return String(
-        "SensorForge Tagesarchiv - Hinweis zum EXAPAN Archive Converter\r\n"
+        "ExaPan Sensor Tagesarchiv - Hinweis zum EXAPAN Archive Converter\r\n"
         "==============================================================\r\n\r\n");
 }
 

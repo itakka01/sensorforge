@@ -158,7 +158,7 @@ String webconfigWifiSettingsHtml(const String &notice)
         "<div class='config-control'><select name='hotspot_fallback_enabled' id='wifi-fallback-mode'>"
         "<option value='0'" + String(!cfg_hotspot_fallback_enabled ? " selected" : "") + ">Offline bleiben</option>"
         "<option value='1'" + String(cfg_hotspot_fallback_enabled ? " selected" : "") + ">Fallback auf eigenen Hotspot</option></select>"
-        "<button type='button' class='wifi-info-btn' aria-label='Information' data-title='Fallback auf eigenen Hotspot' data-info='Bei aktiviertem Fallback startet SensorForge den unten konfigurierten Hotspot, wenn keines der gespeicherten WLANs erreichbar ist. Der Fallback-Hotspot verwendet dabei unabhängig von der eingestellten WiFi-Sendeleistung die volle Board-Default-Sendeleistung.'>i</button>"
+        "<button type='button' class='wifi-info-btn' aria-label='Information' data-title='Fallback auf eigenen Hotspot' data-info='Bei aktiviertem Fallback startet ExaPan Sensor den unten konfigurierten Hotspot, wenn keines der gespeicherten WLANs erreichbar ist. Der Fallback-Hotspot verwendet dabei unabhängig von der eingestellten WiFi-Sendeleistung die volle Board-Default-Sendeleistung.'>i</button>"
         "</div>"
         "<div class='config-note'>Hinweis: Der automatische Fallback-Hotspot arbeitet mit voller Board-Default-Sendeleistung (" +
         String(BOARD_WIFI_TX_POWER_DEFAULT_X10 / 10.0f, 1) + " dBm).</div>"
@@ -182,13 +182,13 @@ String webconfigWifiSettingsHtml(const String &notice)
     html +=
         "<section class='settings-section'><h3>Systemzeit</h3>"
         "<div class='config-field-grid'>"
-        "<div class='config-label'>Systemzeit beim Start synchronisieren<button type='button' class='wifi-info-btn' aria-label='Information' data-title='Systemzeit synchronisieren' data-info='SensorForge kann beim Start die aktuelle Uhrzeit über ein verbundenes externes WLAN aus dem Internet abrufen und die interne Systemzeit automatisch einstellen.'>i</button></div>"
+        "<div class='config-label'>Systemzeit beim Start synchronisieren<button type='button' class='wifi-info-btn' aria-label='Information' data-title='Systemzeit synchronisieren' data-info='ExaPan Sensor kann beim Start die aktuelle Uhrzeit über ein verbundenes externes WLAN aus dem Internet abrufen und die interne Systemzeit automatisch einstellen.'>i</button></div>"
         "<div class='config-control'><select name='wifi_on_system_start'>"
         "<option value='off'" + String(cfg_wifi_on_system_start == "off" ? " selected" : "") + ">Aus</option>"
         "<option value='on'" + String(cfg_wifi_on_system_start == "on" ? " selected" : "") + ">Immer beim Start synchronisieren</option>"
         "<option value='on_missing_time'" + String(cfg_wifi_on_system_start == "on_missing_time" ? " selected" : "") + ">Nur synchronisieren, wenn noch keine gültige Systemzeit vorhanden ist</option>"
         "</select></div>"
-        "<div class='config-label'>WLAN automatisch ausschalten nach<button type='button' class='wifi-info-btn' aria-label='Information' data-title='WLAN automatisch ausschalten' data-info='Diese Einstellung gilt im normalen SensorForge-Betrieb. Nach der eingestellten Zeit ohne WebConfig-Aktivität werden WLAN und WebConfig automatisch ausgeschaltet. 0 Minuten bedeutet: nicht automatisch ausschalten. Im Netzwerk-Streamer wird diese Zeitbegrenzung nicht angewendet, damit RTSP und HTTP dauerhaft erreichbar bleiben.'>i</button></div>"
+        "<div class='config-label'>WLAN automatisch ausschalten nach<button type='button' class='wifi-info-btn' aria-label='Information' data-title='WLAN automatisch ausschalten' data-info='Diese Einstellung gilt im normalen ExaPan-Sensor-Betrieb. Nach der eingestellten Zeit ohne WebConfig-Aktivität werden WLAN und WebConfig automatisch ausgeschaltet. 0 Minuten bedeutet: nicht automatisch ausschalten. Im Netzwerk-Streamer wird diese Zeitbegrenzung nicht angewendet, damit RTSP und HTTP dauerhaft erreichbar bleiben.'>i</button></div>"
         "<div class='config-control'><input name='wifi_timeout_minutes' type='number' min='0' max='1440' step='1' value='" +
         String(wifiTimeoutMinutes) + "'></div>"
         "<div class='config-note'>Minuten; 0 = nicht automatisch ausschalten.</div>"
@@ -196,7 +196,7 @@ String webconfigWifiSettingsHtml(const String &notice)
 
     html +=
         "<section class='settings-section'><h3>Geplante WiFi-Erreichbarkeit"
-        "<button type='button' class='wifi-info-btn' aria-label='Information' data-title='Geplante WiFi-Erreichbarkeit' data-info='Die Zeitfenster gelten täglich nach der lokalen SensorForge-Systemzeit. Während eines aktiven Fensters bleibt WiFi unabhängig vom normalen Inaktivitäts-Timeout eingeschaltet. Nach Fensterende wird eine durch den Zeitplan gestartete WiFi-Sitzung erst beendet, wenn kein Web-/API-Zugriff oder API-Exclusive-Download mehr aktiv ist. Magnet-Wakeup und alle bestehenden WiFi-Funktionen bleiben unverändert.'>i</button></h3>"
+        "<button type='button' class='wifi-info-btn' aria-label='Information' data-title='Geplante WiFi-Erreichbarkeit' data-info='Die Zeitfenster gelten täglich nach der lokalen ExaPan-Sensor-Systemzeit. Während eines aktiven Fensters bleibt WiFi unabhängig vom normalen Inaktivitäts-Timeout eingeschaltet. Nach Fensterende wird eine durch den Zeitplan gestartete WiFi-Sitzung erst beendet, wenn kein Web-/API-Zugriff oder API-Exclusive-Download mehr aktiv ist. Magnet-Wakeup und alle bestehenden WiFi-Funktionen bleiben unverändert.'>i</button></h3>"
         "<div class='config-field-grid'>"
         "<div class='config-label'>Zeittabelle verwenden</div>"
         "<div class='config-control'><select name='wifi_alive_schedule_enabled' id='wifiAliveEnabled'>"

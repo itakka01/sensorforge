@@ -2478,9 +2478,9 @@ static void handleRoot()
         html.reserve(900);
         html = F("<!doctype html><html lang='de'><head><meta charset='utf-8'>"
                  "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-                 "<title>SensorForge Zeit-Broadcaster</title></head>"
+                 "<title>ExaPan Sensor Zeit-Broadcaster</title></head>"
                  "<body style='font-family:sans-serif;max-width:700px;margin:3em auto;padding:1em'>"
-                 "<h1>SensorForge Zeit-Broadcaster</h1>"
+                 "<h1>ExaPan Sensor Zeit-Broadcaster</h1>"
                  "<p>Diagnostischer Standby-Modus: Kamera und Aufzeichnung sind deaktiviert.</p>"
                  "<p><strong>Die Zeituebertragung ist noch nicht freigegeben.</strong> "
                  "Der sichere HMAC-geschuetzte Senderwechsel ist noch nicht integriert.</p>"
@@ -4011,7 +4011,7 @@ static void handleConfigFactoryReset()
     html +=
         "<section class='settings-section' style='border-left:5px solid #d97706'>"
         "<h3>Neustart</h3>"
-        "<p>SensorForge startet in wenigen Sekunden neu.</p>"
+        "<p>ExaPan Sensor startet in wenigen Sekunden neu.</p>"
         "<p><b>Hotspot danach:</b> <code>" +
         htmlEscape(factorySsid) +
         "</code><br><b>Passwort:</b> keines (offener Hotspot)<br>"
@@ -4262,7 +4262,7 @@ static void handleConfig()
         } else if (configNotice == "sd_config_deleted") {
             html +=
                 "<strong>SD-config.txt entfernt</strong>"
-                "<span class='muted'>Die gültige interne config.txt bleibt erhalten. SensorForge arbeitet ab jetzt im Internal-only-Modus; "
+                "<span class='muted'>Die gültige interne config.txt bleibt erhalten. ExaPan Sensor arbeitet ab jetzt im Internal-only-Modus; "
                 "normale Saves, Transportänderungen und SD-Wartung erzeugen keine neue SD-config.txt.</span>";
         } else if (configNotice == "sd_config_copied") {
             html +=
@@ -4345,14 +4345,14 @@ static void handleConfig()
             "<span class='status-pill ok'>INTERN + SD</span>" +
             pageInfoButton(
                 "Konfigurationsspeicher",
-                "SensorForge speichert Einstellungen intern und zusätzlich in der bereits vorhandenen config.txt auf der SD-Karte. Beide Kopien werden bei normalen Änderungen gemeinsam aktualisiert."
+                "ExaPan Sensor speichert Einstellungen intern und zusätzlich in der bereits vorhandenen config.txt auf der SD-Karte. Beide Kopien werden bei normalen Änderungen gemeinsam aktualisiert."
             );
     } else {
         html +=
             "<span class='status-pill warn'>NUR INTERN</span>" +
             pageInfoButton(
                 "Konfigurationsspeicher",
-                "SensorForge speichert die Einstellungen derzeit nur im internen Speicher des Geräts. Auf der SD-Karte gibt es keine config.txt. Das ist ein gültiger Betriebsmodus. Eine SD-config.txt wird nur angelegt, wenn du die interne config.txt hier ausdrücklich auf die SD-Karte kopierst."
+                "ExaPan Sensor speichert die Einstellungen derzeit nur im internen Speicher des Geräts. Auf der SD-Karte gibt es keine config.txt. Das ist ein gültiger Betriebsmodus. Eine SD-config.txt wird nur angelegt, wenn du die interne config.txt hier ausdrücklich auf die SD-Karte kopierst."
             );
     }
 
@@ -4370,7 +4370,7 @@ static void handleConfig()
         if (configSdPresent()) {
             html +=
                 "<form method='POST' action='/config_sd_delete' "
-                "onsubmit=\"return confirm('SD-config.txt wirklich löschen? Die gültige interne config.txt bleibt erhalten und SensorForge wechselt auf Internal-only.');\">"
+                "onsubmit=\"return confirm('SD-config.txt wirklich löschen? Die gültige interne config.txt bleibt erhalten und ExaPan Sensor wechselt auf Internal-only.');\">"
                 "<button class='danger' type='submit'>SD-config.txt löschen</button>"
                 "</form>";
         } else {
@@ -4389,7 +4389,7 @@ static void handleConfig()
         configDefaultHostname();
 
     String factoryResetInfo =
-        "Alle Konfigurationswerte werden durch die aktuellen Firmware-Standardwerte ersetzt und SensorForge startet neu. "
+        "Alle Konfigurationswerte werden durch die aktuellen Firmware-Standardwerte ersetzt und ExaPan Sensor startet neu. "
         "Eine bereits vorhandene SD-config.txt wird ebenfalls aktualisiert; fehlt sie, wird keine neue angelegt. "
         "Aufnahmen, Lizenz, vorhandene Hardware-Kryptoschlüssel und Firmware bleiben erhalten. "
         "Der Standard-Hotspot nach dem Neustart heißt " + factoryDefaultSsid + " und ist offen ohne Passwort.";
@@ -4399,7 +4399,7 @@ static void handleConfig()
         "<div style='display:flex;align-items:center;gap:6px'><h4 style='margin:0'>Werkseinstellungen</h4>" +
         pageInfoButton("Werkseinstellungen", factoryResetInfo) +
         "</div>"
-        "<p class='muted'>Setzt alle Einstellungen auf Werkseinstellungen zurück und startet SensorForge neu.</p>"
+        "<p class='muted'>Setzt alle Einstellungen auf Werkseinstellungen zurück und startet ExaPan Sensor neu.</p>"
         "<form method='POST' action='/config_factory_reset' "
         "onsubmit=\"return confirm('Wirklich ALLE Konfigurationswerte auf Werkseinstellungen zurücksetzen? Eine vorhandene SD-config.txt wird ebenfalls überschrieben. Das Gerät startet anschließend neu.');\">"
         "<button class='danger' type='submit'>Alle Konfigurationswerte auf Werkseinstellungen</button>"
@@ -4737,14 +4737,14 @@ static void handleConfig()
     html += "</div><div class='settings-section'><h3>Allgemeine Einstellungen</h3>";
 
     String sleepModeInfo =
-        "Der Sleep-Modus bestimmt, wie SensorForge im normalen Recording-Betrieb zwischen Aktivitäten Strom spart.\n\n"
-        "off: SensorForge bleibt dauerhaft aktiv.\n"
+        "Der Sleep-Modus bestimmt, wie ExaPan Sensor im normalen Recording-Betrieb zwischen Aktivitäten Strom spart.\n\n"
+        "off: ExaPan Sensor bleibt dauerhaft aktiv.\n"
         "light_sleep: schnelleres Aufwachen bei weiterhin reduziertem Verbrauch.\n"
         "deep_sleep: maximal stromsparend; das Gerät wird weitgehend abgeschaltet und über die vorgesehenen Wake-Quellen wieder gestartet.\n\n"
         "Bestehende Wake-Funktionen wie Magnet, geplante Timer und Sicherheitsmechanismen werden durch diese Auswahl nicht ersetzt.";
 
     String sleepDelayInfo =
-        "Die Sleep-Verzögerung legt fest, wie lange SensorForge nach einem abgeschlossenen Arbeitszyklus noch wach bleibt, bevor der konfigurierte Sleep-Modus verwendet wird.\n\n"
+        "Die Sleep-Verzögerung legt fest, wie lange ExaPan Sensor nach einem abgeschlossenen Arbeitszyklus noch wach bleibt, bevor der konfigurierte Sleep-Modus verwendet wird.\n\n"
         "0 ms bedeutet: keine zusätzliche Verzögerung. Zulässig sind 0 bis 60000 ms. Eine längere Verzögerung erleichtert kurzfristige Folgeaktivitäten, erhöht aber den Stromverbrauch.";
 
     String statusLedInfo =
@@ -4752,7 +4752,7 @@ static void handleConfig()
         "Eine separate LED für Speicherzugriffe wird dadurch nicht beeinflusst. Diese lässt sich bei den meisten Boards hardware- bzw. treiberbedingt nicht softwareseitig deaktivieren.";
 
     String timezoneInfo =
-        "Die Zeitzone bestimmt die lokale Uhrzeit in SensorForge, zum Beispiel für Zeitstempel und geplante Aufnahmefreigaben. "
+        "Die Zeitzone bestimmt die lokale Uhrzeit in ExaPan Sensor, zum Beispiel für Zeitstempel und geplante Aufnahmefreigaben. "
         "Wähle die Region, die deinem Standort entspricht. Die technischen POSIX-Zeitzonenwerte werden intern automatisch gesetzt.";
 
     String debugInfo =
@@ -4792,7 +4792,7 @@ static void handleConfig()
         "<option value='1'" + String(cfg_bootloop_protection ? " selected" : "") + ">1 - aktiviert (empfohlen)</option>"
         "<option value='0'" + String(!cfg_bootloop_protection ? " selected" : "") + ">0 - deaktiviert</option>"
         "</select></div>"
-        "<div></div><div class='config-note'>Schützt vor wiederholten kurzen Neustarts, z. B. bei fast leerem oder instabilem Akku. Nach mehreren unvollständigen Starts legt SensorForge automatisch eine längere Deep-Sleep-Pause ein. Vollständige Wirkung ab dem nächsten Neustart.</div>";
+        "<div></div><div class='config-note'>Schützt vor wiederholten kurzen Neustarts, z. B. bei fast leerem oder instabilem Akku. Nach mehreren unvollständigen Starts legt ExaPan Sensor automatisch eine längere Deep-Sleep-Pause ein. Vollständige Wirkung ab dem nächsten Neustart.</div>";
 
     html +=
         "<div class='config-label'><span class='config-label-inline'>Zeitzone" +
@@ -7623,7 +7623,7 @@ static void handleImageMotionDiagnosticDownload()
     server.sendHeader("Cache-Control", "no-store");
     server.sendHeader(
         "Content-Disposition",
-        "attachment; filename=\"sensorforge_image_motion_diagnostic.txt\""
+        "attachment; filename=\"exapan_sensor_image_motion_diagnostic.txt\""
     );
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
     server.send(200, "text/plain; charset=utf-8", "");
@@ -7632,7 +7632,7 @@ static void handleImageMotionDiagnosticDownload()
     line.reserve(1900);
 
     line =
-        "# SensorForge Image Motion RAM Diagnostic\n"
+        "# ExaPan Sensor Image Motion RAM Diagnostic\n"
         "# RAM-only ring buffer; no SD/main-log writes.\n"
         "# One row is one analyzed JPEG frame; oldest retained sample first.\n"
         "# changed = blocks above the real adaptive per-block threshold against the learned background.\n"
@@ -8321,7 +8321,7 @@ f.addEventListener('submit',function(){btn.disabled=true;s.textContent='Speicher
             "<div class='camera-preview-title'><strong>Live-Vorschau</strong>" +
             pageInfoButton(
                 "Live-Vorschau",
-                "Solange diese Kameraansicht geöffnet ist, pausiert SensorForge automatische Detection und Recording. So kann die Kamera sicher für die Vorschau verwendet werden. Beim Verlassen der Seite wird die normale Automatik wieder freigegeben."
+                "Solange diese Kameraansicht geöffnet ist, pausiert ExaPan Sensor automatische Detection und Recording. So kann die Kamera sicher für die Vorschau verwendet werden. Beim Verlassen der Seite wird die normale Automatik wieder freigegeben."
             ) +
             "</div>";
 
@@ -8904,7 +8904,7 @@ static void handleCameraAdvanced()
         "<div class='camera-label-info'><label for='cameraCfgFps'>FPS</label>" +
         pageInfoButton(
             "FPS – Bilder pro Sekunde",
-            "FPS gibt an, wie viele Kamerabilder pro Sekunde verarbeitet werden. Mehr FPS macht Bewegungen flüssiger, erhöht aber Kamera-, CPU-, Speicher- und SD-Last. Für SensorForge sind bis 4 fps die konservative Wahl bei größeren Auflösungen. Mehr als 4 fps erhöht die Systemlast deutlich und wird auf kleineren Boards ausdrücklich nicht empfohlen."
+            "FPS gibt an, wie viele Kamerabilder pro Sekunde verarbeitet werden. Mehr FPS macht Bewegungen flüssiger, erhöht aber Kamera-, CPU-, Speicher- und SD-Last. Für ExaPan Sensor sind bis 4 fps die konservative Wahl bei größeren Auflösungen. Mehr als 4 fps erhöht die Systemlast deutlich und wird auf kleineren Boards ausdrücklich nicht empfohlen."
         ) +
         "</div>"
         "<input id='cameraCfgFps' name='fps' type='number' min='1' max='" + String(cameraPerformanceMaxFps) + "' value='" + String(cfg_fps) + "' required>";
@@ -8913,7 +8913,7 @@ static void handleCameraAdvanced()
         "<div class='camera-label-info'><label for='cameraCfgQuality'>JPEG-Qualität</label>" +
         pageInfoButton(
             "JPEG-Qualität",
-            "Dieser Wert steuert die JPEG-Kompression. Kleinere Zahlen bedeuten höhere Bildqualität, aber größere Dateien und mehr Speicher-/SD-Last. Der SensorForge-Referenzwert ist 12. Ohne konkreten Grund sollte dieser Wert nicht deutlich kleiner gewählt werden."
+            "Dieser Wert steuert die JPEG-Kompression. Kleinere Zahlen bedeuten höhere Bildqualität, aber größere Dateien und mehr Speicher-/SD-Last. Der ExaPan-Sensor-Referenzwert ist 12. Ohne konkreten Grund sollte dieser Wert nicht deutlich kleiner gewählt werden."
         ) +
         "</div>"
         "<input id='cameraCfgQuality' name='quality' type='number' min='0' max='63' value='" + String(cfg_quality) + "' required>";
@@ -9495,7 +9495,7 @@ static void handleRadarDiagnosticDownload()
 
     server.sendHeader(
         "Content-Disposition",
-        "attachment; filename=\"sensorforge_radar_diagnostic.txt\""
+        "attachment; filename=\"exapan_sensor_radar_diagnostic.txt\""
     );
 
     server.setContentLength(
@@ -9512,7 +9512,7 @@ static void handleRadarDiagnosticDownload()
     line.reserve(768);
 
     line =
-        "# SensorForge Radar RAM Diagnostic\n"
+        "# ExaPan Sensor Radar RAM Diagnostic\n"
         "# RAM-only ring buffer; no SD/main-log writes.\n"
         "# Capture: 1 s baseline plus immediate target/OT2/ESP-motion/threshold-zone changes.\n"
         "# Oldest retained sample first; oldest entries are overwritten when the buffer is full.\n"
@@ -10512,7 +10512,7 @@ static void handleRadarConfig()
 
         "<h4>Vergleich und Trigger-/Hold-Vorschlag</h4>"
         "<p class='muted'>Am zuverlässigsten ist eine Messung mit <b>Ruhe und Bewegung</b>. Dann bleibt "
-        "die bisherige Vergleichslogik aktiv. Wenn nur eine Phase verfügbar ist, kann SensorForge "
+        "die bisherige Vergleichslogik aktiv. Wenn nur eine Phase verfügbar ist, kann ExaPan Sensor "
         "trotzdem klar als vorläufig markierte Werte vorschlagen: <b>nur Ruhe: Trigger = P99 + 3 dB</b>, "
         "<b>nur Bewegung: Trigger = P10 - 3 dB</b>. Hold wird automatisch passend darunter gesetzt. "
         "Wenn Ruhewerte vorhanden sind, bleibt Hold oberhalb des gemessenen Ruhepegels; bei nur Bewegung "
@@ -11563,7 +11563,7 @@ static void handleFirmwareUploadData()
 
         if (!lowerName.endsWith(".sfw")) {
             webFirmwareFailUpload(
-                "Please select a signed SensorForge .sfw firmware package."
+                "Please select a signed ExaPan Sensor .sfw firmware package."
             );
             return;
         }
@@ -12166,7 +12166,7 @@ static void appendSystemOverviewSections(
         : (internalHeapMinimum < (50U * 1024U) ? "BEOBACHTEN" : "OK");
 
     const String capacityInfo =
-        "Orientierungswerte für SensorForge, keine harten ESP32-Grenzen.\n\n"
+        "Orientierungswerte für ExaPan Sensor, keine harten ESP32-Grenzen.\n\n"
         "Firmware/App-Partition: unter 80 % = unkritisch, 80–90 % = beobachten, ab 90 % = knapp. "
         "Der Wert wird aus der tatsächlich laufenden Firmware und ihrer App-Partition ermittelt und passt sich damit auch an andere Partitionstabellen/Boards an.\n\n"
         "Interner Heap: maßgeblich ist vor allem der niedrigste freie Wert seit Boot. Ab etwa 50 KB = gute Reserve, 40–50 KB = beobachten, unter 40 KB = knapp. "
@@ -12256,7 +12256,7 @@ static void appendSystemOverviewSections(
 
     const String rtcInfo =
         "Die RTC wird automatisch erkannt. Nach erfolgreicher NTP-Synchronisation wird sie automatisch aktualisiert; "
-        "dafür sind keine RTC-Einträge in config.txt nötig. Ohne erkannte RTC verwendet SensorForge die normale System-/NTP-Zeit.";
+        "dafür sind keine RTC-Einträge in config.txt nötig. Ohne erkannte RTC verwendet ExaPan Sensor die normale System-/NTP-Zeit.";
 
     html +=
         "<section class='settings-section'>"
@@ -12359,7 +12359,7 @@ static void appendSystemOverviewSections(
         "<div class='sys-section-head'><h3>Systemtest</h3>" +
         systemInfoButton("Systemtest", systemTestInfo) +
         "</div>"
-        "<p class='muted'>Prüft SensorForge unter realer Aufnahmelast mit den aktuell gespeicherten Einstellungen.</p>";
+        "<p class='muted'>Prüft ExaPan Sensor unter realer Aufnahmelast mit den aktuell gespeicherten Einstellungen.</p>";
 
     if (recordingLoadTestIsActive()) {
         html +=
@@ -12454,7 +12454,7 @@ static void sendSystemPage(
     );
 
     const String firmwareInfo =
-        "Firmware-Updates über WiFi werden als signiertes SensorForge-.sfw-Paket hochgeladen. Die Signatur und Gerätekompatibilität werden geprüft; erst mit „Jetzt installieren“ wird das Image für den nächsten Neustart aktiviert. "
+        "Firmware-Updates über WiFi werden als signiertes ExaPan-Sensor-.sfw-Paket hochgeladen. Die Signatur und Gerätekompatibilität werden geprüft; erst mit „Jetzt installieren“ wird das Image für den nächsten Neustart aktiviert. "
         "Bricht der Upload ab oder ist die Signatur ungültig, bleibt die bisherige Firmware aktiv.";
 
     html +=
@@ -12857,7 +12857,7 @@ static void sendRebootPage(
     html +=
         "<div class='page-title'><div>"
         "<h2>Reboot</h2>"
-        "<p>SensorForge kontrolliert neu starten</p>"
+        "<p>ExaPan Sensor kontrolliert neu starten</p>"
         "</div></div>"
         "<div class='settings-section'>"
         "<h3>System neu starten</h3>"
@@ -12952,39 +12952,39 @@ static void handleRebooting()
         html +=
             "<h2 style='margin-top:16px'>SD Format abgeschlossen</h2>"
             "<p class='muted'>Das Dateisystem wurde neu aufgebaut und die vorherige Config-Policy beibehalten. "
-            "SensorForge startet jetzt automatisch neu, damit alle Storage-Komponenten mit einem "
+            "ExaPan Sensor startet jetzt automatisch neu, damit alle Storage-Komponenten mit einem "
             "frischen SD-Mount weiterarbeiten.</p>";
 
     } else if (afterSecureErase) {
         html +=
             "<h2 style='margin-top:16px'>Secure Erase abgeschlossen</h2>"
             "<p class='muted'>Secure Erase und Neuformatierung sind abgeschlossen; die vorherige Config-Policy wurde beibehalten. "
-            "SensorForge startet jetzt automatisch neu, damit alle Storage-Komponenten mit einem "
+            "ExaPan Sensor startet jetzt automatisch neu, damit alle Storage-Komponenten mit einem "
             "frischen SD-Mount weiterarbeiten.</p>";
 
     } else if (afterSecureAbort) {
         html +=
             "<h2 style='margin-top:16px'>Secure Erase abgebrochen</h2>"
             "<p class='muted'>Das weitere Überschreiben wurde auf Wunsch beendet. Die SD-Karte wurde anschließend "
-            "neu formatiert und die vorherige Config-Policy beibehalten. SensorForge startet jetzt automatisch neu.</p>";
+            "neu formatiert und die vorherige Config-Policy beibehalten. ExaPan Sensor startet jetzt automatisch neu.</p>";
 
     } else if (afterFirmwareUpdate) {
         html +=
             "<h2 style='margin-top:16px'>Firmware wird installiert</h2>"
             "<p class='muted'>Das validierte WiFi-Image wurde für den bestehenden SD-Auto-Updater freigegeben. "
-            "SensorForge startet jetzt neu, prüft das Image beim Boot erneut und schreibt es anschließend in die inaktive OTA-Partition.</p>";
+            "ExaPan Sensor startet jetzt neu, prüft das Image beim Boot erneut und schreibt es anschließend in die inaktive OTA-Partition.</p>";
 
     } else if (afterOperatingModeChange) {
         html +=
             "<h2 style='margin-top:16px'>Betriebsmodus gespeichert</h2>"
             "<p class='muted'>Die neue Betriebsart und die gewählten Stream-Ausgaben wurden gespeichert. "
-            "SensorForge startet jetzt automatisch neu, damit Kamera-, Audio- und Recording-Ownership sauber im neuen Modus initialisiert werden.</p>";
+            "ExaPan Sensor startet jetzt automatisch neu, damit Kamera-, Audio- und Recording-Ownership sauber im neuen Modus initialisiert werden.</p>";
 
     } else if (afterWifiSettingsChange) {
-        String targetName = htmlEscape(cfg_hostname.length() ? cfg_hostname : String("sensorforge"));
+        String targetName = htmlEscape(cfg_hostname.length() ? cfg_hostname : String("exapan-sensor"));
         html +=
             "<h2 style='margin-top:16px'>WiFi-Einstellungen gespeichert</h2>"
-            "<p class='muted'>SensorForge startet jetzt automatisch neu und übernimmt die neuen WiFi-Einstellungen.</p>"
+            "<p class='muted'>ExaPan Sensor startet jetzt automatisch neu und übernimmt die neuen WiFi-Einstellungen.</p>"
             "<div class='info-box' style='margin-top:14px'>"
             "<strong>Neuer Gerätename:</strong> " + targetName + "<br>" +
             (cfg_hotspot_enabled
@@ -13008,7 +13008,7 @@ static void handleRebooting()
     } else if (afterClusterSettingsChange) {
         html +=
             "<h2 style='margin-top:16px'>Cluster-Einstellungen gespeichert</h2>"
-            "<p class='muted'>SensorForge startet jetzt automatisch neu. Danach wird die Cluster-Runtime nur dann aktiviert, wenn WiFi nach den normalen SensorForge-Regeln geöffnet ist.</p>"
+            "<p class='muted'>ExaPan Sensor startet jetzt automatisch neu. Danach wird die Cluster-Runtime nur dann aktiviert, wenn WiFi nach den normalen ExaPan-Sensor-Regeln geöffnet ist.</p>"
             "<div class='info-box' style='margin-top:14px'>"
             "<strong>Cluster:</strong> " + htmlEscape(cfg_cluster_name.length() ? cfg_cluster_name : String("-")) + "<br>" +
             "<strong>Cluster-ID:</strong> " + htmlEscape(clusterEffectiveId()) + "<br>" +
@@ -13018,7 +13018,7 @@ static void handleRebooting()
 
     } else {
         html +=
-            "<h2 style='margin-top:16px'>SensorForge wird neu gestartet</h2>"
+            "<h2 style='margin-top:16px'>ExaPan Sensor wird neu gestartet</h2>"
             "<p class='muted'>Die Verbindung zum Fabric Node wird kurz unterbrochen. "
             "Danach öffnet sich automatisch wieder die Übersicht.</p>";
     }
@@ -13206,15 +13206,15 @@ static void sendShutdownPage(
         "<div class='page-title'><div><h2>" +
         String(de ? "Herunterfahren" : "Shutdown") +
         "</h2><p>" +
-        String(de ? "SensorForge in den Aus-Zustand versetzen" : "Put SensorForge into its off state") +
+        String(de ? "ExaPan Sensor in den Aus-Zustand versetzen" : "Put ExaPan Sensor into its off state") +
         "</p></div></div>"
         "<div class='settings-section'><h3>" +
         String(de ? "System herunterfahren" : "Shut down system") +
         "</h3><p class='muted'>" +
         String(
             de
-            ? "SensorForge beendet die Web-Sitzung, deaktiviert alle Wakequellen und geht in Deep Sleep. Radar, Magnetkontakt und der Snapshot-Timer können das Board danach nicht mehr aufwecken."
-            : "SensorForge ends the web session, disables all wake sources and enters deep sleep. Radar, magnet switch and the snapshot timer cannot wake the board afterwards."
+            ? "ExaPan Sensor beendet die Web-Sitzung, deaktiviert alle Wakequellen und geht in Deep Sleep. Radar, Magnetkontakt und der Snapshot-Timer können das Board danach nicht mehr aufwecken."
+            : "ExaPan Sensor ends the web session, disables all wake sources and enters deep sleep. Radar, magnet switch and the snapshot timer cannot wake the board afterwards."
         ) +
         "</p><p class='muted'><b>" +
         String(de ? "Wieder einschalten:" : "Power on again:") +
@@ -13234,8 +13234,8 @@ static void sendShutdownPage(
         "<form method='POST' action='/shutdown_do' onsubmit=\"return confirm('" +
         String(
             de
-            ? "SensorForge wirklich herunterfahren? Danach ist das Webinterface nicht mehr erreichbar, bis die Stromversorgung neu angelegt oder RESET gedrückt wurde."
-            : "Really shut down SensorForge? The web interface will remain unavailable until power is reapplied or RESET is pressed."
+            ? "ExaPan Sensor wirklich herunterfahren? Danach ist das Webinterface nicht mehr erreichbar, bis die Stromversorgung neu angelegt oder RESET gedrückt wurde."
+            : "Really shut down ExaPan Sensor? The web interface will remain unavailable until power is reapplied or RESET is pressed."
         ) +
         "');\">"
         "<button class='danger' type='submit'>" +
@@ -13283,7 +13283,7 @@ static void handleShuttingDown()
         "<div class='operation-card'>"
         "<span class='status-pill danger'>SHUTDOWN</span>"
         "<h2 style='margin-top:16px'>" +
-        String(de ? "SensorForge wird heruntergefahren" : "SensorForge is shutting down") +
+        String(de ? "ExaPan Sensor wird heruntergefahren" : "ExaPan Sensor is shutting down") +
         "</h2><p class='muted'>" +
         String(
             de
@@ -15251,7 +15251,7 @@ static void handleDownloadDay()
     // the SD card.
     if (!skippedEntries.empty()) {
         String report =
-            "SensorForge Tagesarchiv\r\n"
+            "ExaPan Sensor Tagesarchiv\r\n"
             "Folgende Dateien wurden wegen Lese-/Entschluesselungsfehlern nicht in das ZIP aufgenommen:\r\n\r\n";
 
         for (const String &name : skippedEntries) {
@@ -17114,9 +17114,9 @@ static void handleAudioTestPlay()
 
     server.sendHeader("Cache-Control", "no-store");
     if (server.hasArg("download") && server.arg("download") == "1")
-        server.sendHeader("Content-Disposition", "attachment; filename=SensorForge_microphone_test.wav");
+        server.sendHeader("Content-Disposition", "attachment; filename=ExaPan_Sensor_microphone_test.wav");
     else
-        server.sendHeader("Content-Disposition", "inline; filename=SensorForge_microphone_test.wav");
+        server.sendHeader("Content-Disposition", "inline; filename=ExaPan_Sensor_microphone_test.wav");
 
     server.streamFile(f, "audio/wav");
     f.close();
@@ -18884,7 +18884,7 @@ static void handleSysInfo()
             " / SCL=GPIO" +
             String((int)RTC_SCL_PIN) +
             " erkannt."
-            "<p class='muted'>Das ist kein Systemfehler. Ohne RTC verwendet SensorForge wie bisher "
+            "<p class='muted'>Das ist kein Systemfehler. Ohne RTC verwendet ExaPan Sensor wie bisher "
             "die normale System-/NTP-Zeit.</p>";
     }
 
