@@ -2,6 +2,27 @@
 
 Dieser Abschnitt ist der gültige Einstieg. Alles darunter ist ältere Historie (neueste zuerst); Details je Version in `CHANGELOG.md`, Architektur in `CLAUDE.md`.
 
+## ⏳ SCHWEBEND: alle Geräte auf das Lizenzsystem IL1 bringen (vermerkt 2026-12-20, Nutzer: „in ca. 3 Monaten“)
+
+Beschlossen mit Lena (Chat licensecare): SensorForge nutzt das gemeinsame Lizenzformat **IL1** (eingebaut ab **v88-beta192**). Noch offen, weil der Nutzer gerade keine Zeit hat:
+
+1. **Alle Kameras ins System holen** (die 10 bekannten + die restlichen), Netz und IPs wie unten klären.
+2. **Jedes Gerät auf ≥ beta192 aktualisieren.** Ein gespeicherter alter SF1/SF2-Code, Testphase und Demo-Zähler bleiben dabei erhalten. Geräte vor beta158 kennen das Paketformat 2 nicht → per USB flashen (`tools/flash_board.sh <board>`, nie `erase_flash`).
+3. **Hardware-ID ablesen** (Lizenzseite oder Bootlog `License: … hardware_id=SF-…`), in die Liste unten eintragen und an Lena geben (nur die IDs).
+4. **Nutzer signiert offline** den IL1-Code je Gerät (`licensecare license --product sensorforge --hardware-id SF-…`), Code auf der Lizenzseite einspielen (ohne Neustart), Anzeige „Signature: IL1“ prüfen.
+5. **Erst wenn alle Geräte IL1 haben – und vor dem ersten Verkauf:** Altpfad SF1/SF2 samt DEV-Schlüsselbund (`license_keyring.h`, `license_public_key.h`, SF-Zweig in `license.cpp`) entfernen.
+
+**Kommt später (auch nach Monaten) ein Gerät mit alter Firmware:** Schritte 2–4 genauso. Ist der Altpfad dann schon entfernt, sperrt das nichts: Das Gerät fällt auf die lokale Testphase/Demo zurück (fail-open), bis sein IL1-Code eingespielt ist.
+
+| Gerät | Hardware-ID (SF-…) | Firmware ≥ beta192 | IL1-Code eingespielt |
+|---|---|---|---|
+| devxiao1 | | | |
+| devxiao2 | | | |
+| devxiao3 | | | |
+| devfreenove1 | | | |
+| c001–c006 | | | |
+| weitere Kameras | | | |
+
 ## Geräte (IPs Stand 2026-10, WLAN damals 192.168.0.x)
 
 Seit 2026-12: Repo auf dem NAS (`/mnt/nas1data/itakka/exapan/sensorforge`), Builds in `~/build/sensorforge_builds`. Der OTA-Server ist ai1 im Büro-Netz **172.16.254.130** (fest eingestellt in `tools/sf_firmware_publish.py`, `SF_OTA_HOST`). Die Boards müssen diese Adresse erreichen; am Coordinator unter „Firmware im Cluster“ die neue Manifest-URL eintragen. Die Geräte-IPs unten sind noch die alten und müssen nach dem Netzwechsel neu erfasst werden.
