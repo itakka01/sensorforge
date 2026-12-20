@@ -57,6 +57,9 @@
 #include "webconfig_transport.h"
 #include "webconfig_camera_tuning.h"
 #include "webconfig_cluster_firmware.h"
+#include "webconfig_cluster_license.h"
+#include "webconfig_support.h"
+#include "support_links.h"
 #include "firmware_ota_activation.h"
 #include "camera_power.h"
 #include "webconfig_cluster.h"
@@ -1235,6 +1238,9 @@ static String htmlHeader()
         ".mode-header-value{font-size:.72rem;font-weight:800;}"
         ".mode-header-pill.drone{background:#dbeafe;color:#1e40af;}"
         ".mode-header-pill.streamer{background:#fef3c7;color:#92400e;}"
+        ".help-button{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;"
+        "border-radius:999px;background:#fff;color:#1f2933;font-weight:800;font-size:.8rem;text-decoration:none;}"
+        ".help-button:hover{background:#dbeafe;color:#1e40af;}"
         ".language-switch{margin:0;padding:0;}"
         ".language-switch select{width:auto;min-width:58px;margin:0;padding:3px 6px;border:0;"
         "border-radius:999px;background:#fff;color:#1f2933;font-size:.72rem;font-weight:800;cursor:pointer;}"
@@ -1564,6 +1570,16 @@ static String htmlHeader()
 
     html +=
         "<div class='module-meta'><div class='module-actions'>";
+
+    // Help: local support page (diagnostic package + link to care.exapan.net).
+    html +=
+        "<a class='help-button' href='/support?page=" +
+        htmlEscape(supportUrlEncode(returnPath)) +
+        "' title='" +
+        String(supportText("Hilfe & Support", "Help & support")) +
+        "' aria-label='" +
+        String(supportText("Hilfe & Support", "Help & support")) +
+        "'>?</a>";
 
     html +=
         "<form class='language-switch' method='POST' action='/language'>"
@@ -18585,6 +18601,28 @@ static void handleLicensePage()
         htmlText(UI_LICENSE_ACTIVATE_BUTTON) +
         "</button></div></form>";
 
+    // Where codes come from: one free trial extension per device, quotes,
+    // and for a coordinator all devices of the cluster at once.
+    {
+        const String mode = licenseProductModeName();
+        const bool licensed = mode == "FULL" || mode == "SERVICE";
+        html += "<p class='muted' style='margin-top:14px'>" +
+            String(supportText("Noch keinen Code?", "No code yet?")) + "</p><p>";
+        if (!licensed)
+            html += "<a class='button' target='_blank' rel='noopener' href='" +
+                htmlEscape(supportTrialUrl(hardwareId)) + "'>" +
+                String(supportText("Kostenlose Testverlängerung anfordern ↗",
+                                   "Request a free trial extension ↗")) + "</a> ";
+        html += "<a class='button' target='_blank' rel='noopener' href='" +
+            htmlEscape(supportRequestUrl("quote")) + "'>" +
+            String(supportText("Angebot anfordern ↗", "Request a quote ↗")) + "</a>";
+        if (clusterLocalIsCoordinator())
+            html += " <a class='button' href='/cluster_licenses'>" +
+                String(supportText("Lizenzen aller Geräte im Cluster", "Licences of all cluster devices")) +
+                "</a>";
+        html += "</p>";
+    }
+
     if (status != LICENSE_STATUS_MISSING) {
         html +=
             "<form method='POST' action='/license_remove' style='margin-top:14px' "
@@ -19245,6 +19283,8 @@ void webConfigStart()
     server.on("/camera_advanced", HTTP_GET, handleCameraAdvanced);
     webconfigCameraTuningRegisterRoutes(server, htmlHeader, htmlFooter);
     webconfigClusterFirmwareRegisterRoutes(server, htmlHeader, htmlFooter);
+    webconfigClusterLicenseRegisterRoutes(server, htmlHeader, htmlFooter);
+    webconfigSupportRegisterRoutes(server, htmlHeader, htmlFooter);
     server.on("/camera_settings_save", HTTP_POST, handleCameraSettingsSave);
     server.on("/snapshot", HTTP_GET, handleSnapshot);
     server.on("/preview_stop", HTTP_POST, handlePreviewStop);

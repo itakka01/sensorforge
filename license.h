@@ -52,6 +52,15 @@ bool licenseFeatureEnabled(uint32_t featureMask);
 // This is the identifier customers provide when a board-bound license is issued.
 String licenseHardwareId();
 
+// Hardware-ID text ("SF-…") for 16 raw binding bytes, as licenseHardwareId()
+// shows it. Used to match a code's binding to a cluster device.
+String licenseFormatHardwareId(const uint8_t bytes[16]);
+
+// Hardware-ID a code is issued for, without checking its signature (that is
+// done by licenseInstallCode on the target device). False if the text is no
+// IL1 LICENSE/EVAL code for this product bound to a hardware id.
+bool licenseCodeTargetHardwareId(const String &activationCode, String &hardwareId, String &error);
+
 String licenseId();
 String licenseCodeFormatName();
 uint8_t licenseIssuerKeyId();

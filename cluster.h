@@ -90,6 +90,34 @@ bool clusterRequestNodeFirmwareUpdate(const String &nodeId, const String &manife
 // Node: answer/progress of a coordinator update job.
 bool clusterSendFirmwareUpdateResult(uint32_t coordBoot, uint32_t epoch, uint32_t seq, uint8_t code,
                                      const String &version, const String &text);
+// Licences in the cluster (SFJL1/SFJLA1). The coordinator asks a node for its
+// hardware id and licence state (code empty) or hands it an IL1 code; the node
+// checks the signature itself and answers. Answers are kept in RAM.
+enum ClusterLicenseResult : uint8_t {
+    CLUSTER_LICENSE_RESULT_REPORTED = 0,   // state only
+    CLUSTER_LICENSE_RESULT_INSTALLED = 1,  // code accepted and stored
+    CLUSTER_LICENSE_RESULT_REFUSED = 2,    // code refused, status = reason
+    CLUSTER_LICENSE_RESULT_BUSY = 3        // node is recording, try again later
+};
+struct ClusterLicenseEntry {
+    char integrationId[36];
+    char hostname[64];
+    char release[32];
+    char hardwareId[40];
+    char edition[16];   // product mode: FULL, SERVICE, TRIAL, DEMO
+    char status[24];
+    char expiry[16];
+    uint8_t result;
+    bool local;
+    bool online;
+    bool asked;
+    bool answered;
+    uint32_t waitingMs;
+};
+bool clusterRequestNodeLicense(const String &nodeId, const String &code, String &error);
+// Local device first, then every known peer (same order as the firmware list).
+size_t clusterLicenseSnapshot(ClusterLicenseEntry *out, size_t capacity);
+
 struct ClusterFirmwareEntry {
     char integrationId[36];
     char hostname[64];

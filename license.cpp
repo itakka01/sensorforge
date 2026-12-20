@@ -1418,6 +1418,48 @@ String licenseExpiryDateText()
         );
 }
 
+String licenseFormatHardwareId(const uint8_t bytes[16])
+{
+    return bytes ? base32HardwareId(bytes, 16) : String();
+}
+
+bool licenseCodeTargetHardwareId(const String &activationCode, String &hardwareId, String &error)
+{
+    hardwareId = "";
+    String code = activationCode;
+    code.trim();
+    if (!code.startsWith("IL1:")) {
+        error = "kein IL1-Code";
+        return false;
+    }
+    if (code.length() > IL1_MAX_CODE_LEN) {
+        error = "Code zu lang";
+        return false;
+    }
+    il1_token_t token;
+    if (il1_parse_code(code.c_str(), code.length(), &token) != IL1_VALID) {
+        error = "Code unvollständig oder beschädigt";
+        return false;
+    }
+    if (token.product_id != IL1_PRODUCT_SENSORFORGE) {
+        error = "Code für ein anderes Produkt";
+        return false;
+    }
+    if (token.type != IL1_T_LICENSE && token.type != IL1_T_EVAL) {
+        error = "Codeart wird von Geräten nicht verwendet";
+        return false;
+    }
+    bool bound = false;
+    for (size_t i = 0; i < sizeof(token.binding); ++i)
+        bound = bound || token.binding[i];
+    if (!bound) {
+        error = "Code ist an kein Gerät gebunden";
+        return false;
+    }
+    hardwareId = base32HardwareId(token.binding, sizeof(token.binding));
+    return true;
+}
+
 bool licenseInstallCode(
     const String &activationCode,
     String &error,

@@ -481,6 +481,9 @@ window.sfOnStatus(function(d){sfRenderCapacity('sfCoordCapacityWarning',d);});
     html += "<section class='settings-section'><h3>Firmware im Cluster</h3><p class='muted'>Signierte Firmware "
             "vom PC aus an alle Nodes verteilen, ein Gerät nach dem anderen.</p>"
             "<a class='button' href='/cluster_firmware'>Firmware im Cluster öffnen</a></section>";
+    html += "<section class='settings-section'><h3>Lizenzen im Cluster</h3><p class='muted'>Hardware-IDs und "
+            "Lizenzstand aller Geräte; Lizenzcodes für alle Geräte in einem Schritt einspielen.</p>"
+            "<a class='button' href='/cluster_licenses'>Lizenzen im Cluster öffnen</a></section>";
     html += webconfigClusterGroupsSectionHtml();
     html += webconfigClusterCameraSectionHtml();
     html += webconfigClusterTimeSectionHtml();

@@ -69,6 +69,7 @@ Physical (SD/LittleFS)
 - `web_sd_maintenance.cpp` (184 KB) - SD-Wartung
 - `sd_card_erase.cpp/h` - Secure Erase per Löschbefehl der Karte + Markierungsprüfung, Rückfall Überschreiben (beta190)
 - `web_csrf.cpp` - CSRF-Protection
+- `webconfig_support.cpp` - Hilfe & Support (`/support`, „?“ im Seitenkopf), Diagnosepaket-ZIP (`zip_stream_writer.h`); Links zu care.exapan.net in `support_links.h` (beta194)
 
 #### Cluster-System (18 Module, **Experimentell**)
 - `cluster.cpp` (220 KB) - Coordinator-Wahl, Resource-Announcements
@@ -80,6 +81,7 @@ Physical (SD/LittleFS)
 - `cluster_firmware_rollout.cpp` / `firmware_cluster_update.cpp` - Firmware-Update übers Cluster (Coordinator-Rollout, Node-Download, beta158)
 - `cluster_shot_archive.cpp` - Coordinator sammelt die Bilder eines Shots als ZIP auf seiner SD (beta188)
 - `cluster_groups.cpp` - Gruppen-/Montageverwaltung (SFG1)
+- `webconfig_cluster_license.cpp` - Lizenzen im Cluster: Hardware-IDs, Sammeldatei mit IL1-Codes verteilen (beta194)
 - `camera_profile_store.cpp`, `camera_power.h`, `camera_thumbnail.cpp` - Kameraprofil je Sensortyp, Kamera-Standby im Drone Mode, Kleinbilder
 - `streamer.cpp/h` (105 KB) - RTSP/RTP-JPEG, HTTP-MJPEG + **Timer Overflow Protection (V3)**
 - `sync_api.cpp/h` (136 KB) - REST API `/api/v1` + **Integer Overflow Protection (V3)**
@@ -427,6 +429,7 @@ SFJC1 empfangen → Signatur prüfen
 - `SFJU1`/`SFJUA1` - Firmware-Update-Auftrag/Antwort (HMAC, seit beta158)
 - `SFJK1`/`SFJKA1` - Kameraprofil-Auftrag/Antwort (beta157)
 - `SFJH1`/`SFJHA1` - Scharfschalten/Entschärfen für die Sofortaufnahme (beta162)
+- `SFJL1`/`SFJLA1` - Lizenz abfragen/Code einspielen je Node (beta194)
 - `SFG1` - Gruppenverwaltung
 
 **Zeitsynchronisation (seit beta147):**

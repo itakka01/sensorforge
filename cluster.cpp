@@ -24,6 +24,8 @@
 #include "camera_power.h"
 #include "device_identity.h"
 #include "logger.h"
+#include "license.h"
+#include "license_policy.h"
 #include "recorder.h"
 #include "sensorforge_version.h"
 #include "streamer.h"
@@ -139,6 +141,10 @@ static const char *CLUSTER_JOB_FWUPDATE_ACK_MAGIC = "SFJUA1";
 // Arm cameras for the instant shot (coordinator -> node) and the answer.
 static const char *CLUSTER_JOB_SHARP_MAGIC = "SFJH1";
 static const char *CLUSTER_JOB_SHARP_ACK_MAGIC = "SFJHA1";
+// Licence status / licence code for one node (coordinator -> node, node answer).
+// The code itself is signed (IL1) and checked by the node; "-" only asks.
+static const char *CLUSTER_JOB_LICENSE_MAGIC = "SFJL1";
+static const char *CLUSTER_JOB_LICENSE_ACK_MAGIC = "SFJLA1";
 // Node: armed until this millis(); 0 = not armed.
 static uint32_t sharpUntilMs = 0;
 // Coordinator: last arming sent to the cluster ends at this millis().
@@ -3988,6 +3994,134 @@ static void processJobFirmwareUpdateAck(char **f, size_t n, const IPAddress &ip)
                                strcmp(f[10], "-") == 0 ? String() : String(f[10]));
 }
 
+// ---- Licences in the cluster (SFJL1/SFJLA1) ---------------------------------
+// Coordinator side: last known licence state per device, RAM only.
+struct ClusterLicenseSlot {
+    bool used;
+    char integrationId[36];
+    char hardwareId[40];
+    char edition[16];
+    char status[24];
+    char expiry[16];
+    uint8_t result;          // ClusterLicenseResult
+    uint32_t seq;            // last request sent
+    uint32_t requestedMs;    // 0 = never asked
+    uint32_t answeredMs;     // 0 = no answer to the last request
+};
+static ClusterLicenseSlot *licenseSlots = nullptr;
+
+static ClusterLicenseSlot *licenseSlotFor(const char *integrationId, bool create)
+{
+    if (!licenseSlots) {
+        if (!create)
+            return nullptr;
+        licenseSlots = allocPsramTable<ClusterLicenseSlot>(CLUSTER_MAX_PEERS);
+        if (!licenseSlots)
+            return nullptr;
+    }
+    ClusterLicenseSlot *freeSlot = nullptr;
+    for (size_t i = 0; i < CLUSTER_MAX_PEERS; ++i) {
+        ClusterLicenseSlot &slot = licenseSlots[i];
+        if (slot.used && strcmp(slot.integrationId, integrationId) == 0)
+            return &slot;
+        if (!slot.used && !freeSlot)
+            freeSlot = &slot;
+    }
+    if (!create || !freeSlot)
+        return nullptr;
+    memset(freeSlot, 0, sizeof(*freeSlot));
+    freeSlot->used = true;
+    strncpy(freeSlot->integrationId, integrationId, sizeof(freeSlot->integrationId) - 1);
+    return freeSlot;
+}
+
+static void copyPacketText(char *out, size_t size, const char *text)
+{
+    strncpy(out, (text && strcmp(text, "-") != 0) ? text : "", size - 1);
+    out[size - 1] = 0;
+}
+
+// Node: SFJL1|tag|coord|coordBoot|epoch|node|nodeBoot|seq|code ("-" = only report)
+static uint32_t licenseSeenBoot = 0, licenseSeenEpoch = 0, licenseSeenSeq = 0;
+static void processJobLicense(char **f, size_t n, const IPAddress &ip)
+{
+    if (n != 9 || !runtimeActive || localIsCoordinator ||
+        strcmp(f[1], runtimeClusterTag) != 0 || strcmp(f[2], currentCoordinatorId) != 0 ||
+        strcmp(f[5], deviceIntegrationId().c_str()) != 0 || ip != currentCoordinatorIp)
+        return;
+    uint32_t cb = 0, epoch = 0, nb = 0, seq = 0;
+    if (!parseUint32Strict(f[3], cb, 16) || !parseUint32Strict(f[4], epoch) ||
+        !parseUint32Strict(f[6], nb, 16) || !parseUint32Strict(f[7], seq) ||
+        !cb || !epoch || !seq || nb != bootNonce || epoch != currentCoordinatorEpoch)
+        return;
+    const ClusterPeer *coord = findPeer(f[2]);
+    if (!coord || coord->bootNonce != cb || coord->ip != ip ||
+        (uint32_t)(millis() - coord->lastSeenMs) > 60000UL)
+        return;
+    if (licenseSeenBoot == cb && licenseSeenEpoch == epoch && seq <= licenseSeenSeq)
+        return;
+    licenseSeenBoot = cb; licenseSeenEpoch = epoch; licenseSeenSeq = seq;
+
+    uint8_t result = CLUSTER_LICENSE_RESULT_REPORTED;
+    String reason = "-";
+    if (strcmp(f[8], "-") != 0) {
+        if (recorderIsOpen()) {
+            result = CLUSTER_LICENSE_RESULT_BUSY;
+        } else {
+            String error;
+            LicenseStatus installStatus = LICENSE_STATUS_INVALID_FORMAT;
+            if (licenseInstallCode(String(f[8]), error, &installStatus)) {
+                result = CLUSTER_LICENSE_RESULT_INSTALLED;
+                logWrite("LICENSE | installed via cluster | hardware_id=" + licenseHardwareId() +
+                         " | mode=" + String(licenseProductModeName()));
+            } else {
+                result = CLUSTER_LICENSE_RESULT_REFUSED;
+                reason = licenseStatusName(installStatus);
+                logWrite("LICENSE | cluster install refused | status=" + reason + " | reason=" + error);
+            }
+        }
+    }
+
+    char own[9];
+    snprintf(own, sizeof(own), "%08lx", (unsigned long)bootNonce);
+    const String expiry = licenseExpiryDateText();
+    const String msg = String(CLUSTER_JOB_LICENSE_ACK_MAGIC) + "|" + runtimeClusterTag + "|" +
+        currentCoordinatorId + "|" + f[3] + "|" + f[4] + "|" + deviceIntegrationId() + "|" + own + "|" +
+        f[7] + "|" + String((unsigned)result) + "|" + safePacketText(licenseHardwareId(), 39) + "|" +
+        safePacketText(String(licenseProductModeName()), 15) + "|" +
+        safePacketText(result == CLUSTER_LICENSE_RESULT_REFUSED ? reason : String(licenseStatusName()), 23) + "|" +
+        (expiry.length() ? safePacketText(expiry, 15) : String("-"));
+    sendSignedPayloadTo(msg, currentCoordinatorIp, CLUSTER_COORDINATOR_PORT, "licence result");
+}
+
+// Coordinator: SFJLA1|tag|coord|coordBoot|epoch|node|nodeBoot|seq|result|hwid|edition|status|expiry
+static void processJobLicenseAck(char **f, size_t n, const IPAddress &ip)
+{
+    if (n != 13 || !runtimeActive || !localIsCoordinator ||
+        strcmp(f[1], runtimeClusterTag) != 0 || strcmp(f[2], deviceIntegrationId().c_str()) != 0 ||
+        !integrationIdValid(f[5]))
+        return;
+    uint32_t cb = 0, epoch = 0, nb = 0, seq = 0, result = 0;
+    if (!parseUint32Strict(f[3], cb, 16) || !parseUint32Strict(f[4], epoch) ||
+        !parseUint32Strict(f[6], nb, 16) || !parseUint32Strict(f[7], seq) ||
+        !parseUint32Strict(f[8], result) || result > CLUSTER_LICENSE_RESULT_BUSY ||
+        cb != bootNonce || epoch != currentCoordinatorEpoch || !nb || !seq)
+        return;
+    const ClusterPeer *node = findPeer(f[5]);
+    if (!node || node->bootNonce != nb || node->ip != ip)
+        return;
+    ClusterLicenseSlot *slot = licenseSlotFor(f[5], false);
+    if (!slot || slot->seq != seq)
+        return;
+    copyPacketText(slot->hardwareId, sizeof(slot->hardwareId), f[9]);
+    copyPacketText(slot->edition, sizeof(slot->edition), f[10]);
+    copyPacketText(slot->status, sizeof(slot->status), f[11]);
+    copyPacketText(slot->expiry, sizeof(slot->expiry), f[12]);
+    slot->result = (uint8_t)result;
+    const uint32_t now = millis();
+    slot->answeredMs = now ? now : 1;
+}
+
 static void processPacket(
     char *packet,
     size_t packetLength,
@@ -4063,6 +4197,10 @@ static void processPacket(
         processJobSharp(fields, fieldCount, remoteIp);
     } else if (strcmp(fields[0], CLUSTER_JOB_SHARP_ACK_MAGIC) == 0) {
         processJobSharpAck(fields, fieldCount, remoteIp);
+    } else if (strcmp(fields[0], CLUSTER_JOB_LICENSE_MAGIC) == 0) {
+        processJobLicense(fields, fieldCount, remoteIp);
+    } else if (strcmp(fields[0], CLUSTER_JOB_LICENSE_ACK_MAGIC) == 0) {
+        processJobLicenseAck(fields, fieldCount, remoteIp);
     } else if (strcmp(fields[0], CLUSTER_JOB_FWUPDATE_MAGIC) == 0) {
         processJobFirmwareUpdate(fields, fieldCount, remoteIp);
     } else if (strcmp(fields[0], CLUSTER_JOB_FWUPDATE_ACK_MAGIC) == 0) {
@@ -5360,6 +5498,86 @@ bool clusterRequestNodeCameraProfile(const String &nodeId, const String &profile
         error = "Profil-Auftrag nicht gesendet."; return false;
     }
     return true;
+}
+
+bool clusterRequestNodeLicense(const String &nodeId, const String &code, String &error)
+{
+    if (!clusterLocalIsCoordinator()) { error = "Nur am Coordinator."; return false; }
+    String text = code;
+    text.trim();
+    if (text.length() && (!text.startsWith("IL1:") || text.length() > 300 || text.indexOf('|') >= 0)) {
+        error = "Ungültiger Code."; return false;
+    }
+    ClusterPeer *peer = findPeer(nodeId.c_str());
+    if (!peer || !peer->used || !usableIp(peer->ip) || !peer->bootNonce ||
+        (uint32_t)(millis() - peer->lastSeenMs) > 60000UL) {
+        error = "Gerät nicht erreichbar."; return false;
+    }
+    if (rejectStandbyNodeAction(peer, error)) return false;
+    ClusterLicenseSlot *slot = licenseSlotFor(peer->integrationId, true);
+    if (!slot) { error = "Kein Speicher frei."; return false; }
+    if (++probeSeq == 0) ++probeSeq;
+    char cb[9], nb[9];
+    snprintf(cb, sizeof(cb), "%08lx", (unsigned long)bootNonce);
+    snprintf(nb, sizeof(nb), "%08lx", (unsigned long)peer->bootNonce);
+    const String msg = String(CLUSTER_JOB_LICENSE_MAGIC) + "|" + runtimeClusterTag + "|" +
+        deviceIntegrationId() + "|" + cb + "|" + String((unsigned long)currentCoordinatorEpoch) +
+        "|" + nodeId + "|" + nb + "|" + String((unsigned long)probeSeq) + "|" +
+        (text.length() ? text : String("-"));
+    slot->seq = probeSeq;
+    const uint32_t now = millis();
+    slot->requestedMs = now ? now : 1;
+    slot->answeredMs = 0;
+    if (!sendSignedPayloadTo(msg, peer->ip, CLUSTER_COORDINATOR_PORT, "licence")) {
+        slot->requestedMs = 0;
+        error = "Auftrag nicht gesendet."; return false;
+    }
+    return true;
+}
+
+size_t clusterLicenseSnapshot(ClusterLicenseEntry *out, size_t capacity)
+{
+    if (!out || !capacity)
+        return 0;
+    size_t n = 0;
+    ClusterLicenseEntry &self = out[n++];
+    memset(&self, 0, sizeof(self));
+    strncpy(self.integrationId, deviceIntegrationId().c_str(), sizeof(self.integrationId) - 1);
+    strncpy(self.hostname, cfg_hostname.c_str(), sizeof(self.hostname) - 1);
+    strncpy(self.release, SENSORFORGE_RELEASE_TAG, sizeof(self.release) - 1);
+    strncpy(self.hardwareId, licenseHardwareId().c_str(), sizeof(self.hardwareId) - 1);
+    strncpy(self.edition, licenseProductModeName(), sizeof(self.edition) - 1);
+    strncpy(self.status, licenseStatusName(), sizeof(self.status) - 1);
+    strncpy(self.expiry, licenseExpiryDateText().c_str(), sizeof(self.expiry) - 1);
+    self.local = true;
+    self.online = true;
+    self.answered = true;
+    if (!runtimeActive)
+        return n;
+    const uint32_t nowMs = millis();
+    for (size_t i = 0; i < peerSlots && n < capacity; ++i) {
+        const ClusterPeer &peer = peers[i];
+        if (!peer.used || peerIsStandbyTimeBroadcaster(&peer))
+            continue;
+        ClusterLicenseEntry &e = out[n++];
+        memset(&e, 0, sizeof(e));
+        strncpy(e.integrationId, peer.integrationId, sizeof(e.integrationId) - 1);
+        strncpy(e.hostname, peer.hostname, sizeof(e.hostname) - 1);
+        strncpy(e.release, peer.release, sizeof(e.release) - 1);
+        e.online = (uint64_t)(nowMs - peer.lastSeenMs) <= (uint64_t)peerLeaseSeconds(peer) * 1000ULL;
+        const ClusterLicenseSlot *slot = licenseSlotFor(peer.integrationId, false);
+        if (!slot)
+            continue;
+        strncpy(e.hardwareId, slot->hardwareId, sizeof(e.hardwareId) - 1);
+        strncpy(e.edition, slot->edition, sizeof(e.edition) - 1);
+        strncpy(e.status, slot->status, sizeof(e.status) - 1);
+        strncpy(e.expiry, slot->expiry, sizeof(e.expiry) - 1);
+        e.result = slot->result;
+        e.asked = slot->requestedMs != 0;
+        e.answered = slot->answeredMs != 0;
+        e.waitingMs = (slot->requestedMs && !slot->answeredMs) ? nowMs - slot->requestedMs : 0;
+    }
+    return n;
 }
 
 bool clusterSharpActive()

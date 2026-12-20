@@ -10,11 +10,15 @@
 #   tools/flash_board.sh diymore --ota-only   nur bauen + WLAN-Paket, nicht flashen
 #   tools/flash_board.sh all --ota-only       alle drei Boards bauen + WLAN-Pakete
 #   tools/flash_board.sh --compileall         dasselbe (Kurzform)
+#   tools/flash_board.sh all --build-only     alle Boards nur bauen + Größe prüfen
+#                                             (kein WLAN-Paket, Manifest bleibt unverändert)
 #   Optionen: --rebuild  immer neu bauen
 #             --monitor  nach dem Flashen ohne Rückfrage seriellen Monitor starten
 #             --ota-only nicht flashen, nur Build + WLAN-Paket
 #             --no-ota   kein WLAN-Paket erzeugen
 #             --compileall (auch -compileall) = all --ota-only
+#             --build-only nur bauen, nicht flashen, kein WLAN-Paket
+#                          (für ungetestete Stände: Geräte sehen ihn nicht)
 #
 # Was das Skript tut:
 #   1. Kopiert die Quelldateien des Sketch-Ordners nach
@@ -300,26 +304,35 @@ REBUILD=0
 AUTO_MONITOR=0
 OTA_ONLY=0
 NO_OTA=0
+BUILD_ONLY=0
 for arg in "$@"; do
     case $arg in
         --rebuild) REBUILD=1 ;;
         --monitor) AUTO_MONITOR=1 ;;
         --ota-only) OTA_ONLY=1 ;;
         --no-ota) NO_OTA=1 ;;
+        --build-only) BUILD_ONLY=1 ;;
         --compileall|-compileall) BOARD=all; OTA_ONLY=1 ;;
         -h|--help) sed -n '2,40p' "${BASH_SOURCE[0]}"; exit 0 ;;
         /dev/*) PORT=$arg ;;
         diymore|xiao|freenove|all) BOARD=$arg ;;
-        *) die "Unbekanntes Argument: $arg (erlaubt: diymore|xiao|freenove|all, /dev/tty..., --rebuild, --monitor, --ota-only, --no-ota, --compileall)" ;;
+        *) die "Unbekanntes Argument: $arg (erlaubt: diymore|xiao|freenove|all, /dev/tty..., --rebuild, --monitor, --ota-only, --no-ota, --build-only, --compileall)" ;;
     esac
 done
 [ "$OTA_ONLY" = 1 ] && [ "$NO_OTA" = 1 ] && die "--ota-only und --no-ota schließen sich aus."
+# Build only = the --ota-only path without the package step.
+[ "$BUILD_ONLY" = 1 ] && { OTA_ONLY=1; NO_OTA=1; }
 
 if [ "$BOARD" = all ]; then
-    [ "$OTA_ONLY" = 1 ] || die "'all' nur zusammen mit --ota-only (geflasht wird immer ein Board)."
+    [ "$OTA_ONLY" = 1 ] || die "'all' nur zusammen mit --ota-only oder --build-only (geflasht wird immer ein Board)."
     for b in "${BOARDS[@]}"; do
-        SF_SKIP_GIT_WARN=1 "${BASH_SOURCE[0]}" "$b" --ota-only $([ "$REBUILD" = 1 ] && echo --rebuild) || die "$b fehlgeschlagen."
+        SF_SKIP_GIT_WARN=1 "${BASH_SOURCE[0]}" "$b" $([ "$BUILD_ONLY" = 1 ] && echo --build-only || echo --ota-only) $([ "$REBUILD" = 1 ] && echo --rebuild) || die "$b fehlgeschlagen."
     done
+    if [ "$BUILD_ONLY" = 1 ]; then
+        echo
+        echo "Alle Boards gebaut (kein WLAN-Paket, Manifest unverändert)."
+        exit 0
+    fi
     echo
     echo "Alle Boards gebaut und als WLAN-Paket bereit."
     echo "Manifest-URL für \"Firmware im Cluster\" am Coordinator:"
@@ -417,6 +430,11 @@ if [ "$NO_OTA" = 0 ]; then
     # release per board. A failure here never blocks the USB flash.
     python3 "$REPO/tools/sf_firmware_publish.py" "$OUT/sensorforge.ino.bin" --no-serve 2>&1 | sed 's/^/    /'
     [ "${PIPESTATUS[0]}" = 0 ] || echo "    WARNUNG: WLAN-Paket nicht erzeugt (siehe oben); USB-Flash ist davon unabhängig."
+fi
+
+if [ "$BUILD_ONLY" = 1 ]; then
+    info "Fertig: $BOARD gebaut (nicht geflasht, kein WLAN-Paket)."
+    exit 0
 fi
 
 if [ "$OTA_ONLY" = 1 ]; then
